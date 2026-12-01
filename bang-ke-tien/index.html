@@ -164,7 +164,6 @@ label.f:has(#lb-phai .n1){font-weight:800;font-size:17px}
 .bchu .bc-t{font-size:18px;font-weight:800;color:var(--c-tt)}
 .bchu .bc-s{font-size:17px;font-weight:700;margin-top:4px}
 .bchu .bc-n{font-size:14px;color:var(--muted);margin-top:8px;font-weight:600;line-height:1.35}
-.bchu .btn{width:100%;margin-top:10px;flex:none}
 #chep{position:fixed;inset:0;z-index:50;background:var(--bg,#f4f6f8);overflow-y:auto;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
 #chep .in{max-width:430px;margin:0 auto}
 #chep h2{font-size:22px;margin:4px 0 6px}
@@ -219,11 +218,38 @@ body.kb #sumbar{bottom:env(safe-area-inset-bottom)}
 body.kb #sumbar .in{padding:4px 12px}
 body.kb #sumbar .l1,body.kb #sumbar .sm{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 [hidden]{display:none!important}
+
+/* ---- Gọn giao diện (1/12) ---- */
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px}
+.hdr h1{margin:0;font-size:20px;white-space:nowrap}
+.hdr input[type=date]{width:auto;flex:0 1 158px;min-width:0;margin:0;min-height:44px;font-size:16px;padding:4px 8px}
+.card{margin-bottom:10px;padding:10px 12px}
+#f-ten{margin:0 0 8px}
+.chips{grid-template-columns:repeat(4,1fr);gap:6px}
+.chip{min-height:52px;font-size:15px;padding:4px 2px;line-height:1.15}
+.chip[aria-pressed=true]::before{content:"\2714\00a0"}
+label.f.inl{display:flex;align-items:center;gap:10px;margin:0}
+label.f.inl #lb-phai{flex:1 1 38%;font-size:17px;font-weight:800;color:var(--pay-t);line-height:1.25}
+label.f.inl input{flex:1 1 58%;width:auto;margin:0}
+label.f:has(#lb-phai .n1){font-size:17px}
+.row{padding:4px 0}
+.row.has{padding-left:6px;padding-right:6px}
+.le-toggle{margin:6px 0 0;min-height:48px}
+h2{margin:0 0 6px}
+.bchu .bc-t{font-size:20px}
+.bchu .bc-s{font-size:17px;font-weight:700;color:var(--c-to)}
+.bchu .bc-c{margin-top:4px}
+.bchu .bn2{margin:8px 0 0}
+.acts1{display:flex;gap:8px;margin-top:10px}
+.acts1 .big{width:auto;flex:1.7 1 0;min-height:64px}
+.acts1 #b-chep{flex:1 1 0;min-height:64px;font-size:16px;line-height:1.2;border-color:var(--primary);color:var(--primary)}
+.acts2{margin-top:8px}
+.bchu .bc-n{margin-top:8px}
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
-  <h1>Bảng kê tiền</h1>
+  <div class="hdr"><h1>Bảng kê tiền</h1><input type="date" id="f-ngay" data-testid="input-ngay" aria-label="Ngày kê"></div>
   <div class="warn" id="canh-bao-luu" data-testid="canh-bao-luu" role="alert" hidden>Chưa lưu được trên máy này</div>
 
   <section id="panel-kete" role="tabpanel" aria-labelledby="tab-kete">
@@ -234,9 +260,8 @@ body.kb #sumbar .l1,body.kb #sumbar .sm{position:absolute;width:1px;height:1px;o
       <button type="button" class="btn" id="bn-nhap-ok">Đã hiểu</button></div>
     <div class="banner" id="banner-sua" hidden>Đang xem một bản đã lưu. Sửa xong bấm LƯU THAY ĐỔI. Muốn kê người khác thì bấm Kê bản mới.</div>
     <div class="card">
-      <label class="f">Ngày<input type="date" id="f-ngay" data-testid="input-ngay"></label>
-      <label class="f">Người nộp<input type="text" id="f-ten" data-testid="input-nguoinop" autocomplete="off" placeholder="Họ tên người nộp"></label>
-      <div class="ndw"><span class="fl" id="nd-lb">Nội dung nộp</span>
+      <input type="text" id="f-ten" data-testid="input-nguoinop" autocomplete="off" aria-label="Họ tên người nộp" placeholder="Họ tên người nộp">
+      <div class="ndw"><span class="vh2" id="nd-lb">Nội dung nộp</span>
         <div class="chips" role="group" aria-labelledby="nd-lb">
           <button type="button" class="chip" data-v="Bớt gốc" data-testid="chip-noidung-bot-goc" aria-pressed="true">Bớt gốc</button>
           <button type="button" class="chip" data-v="Tất toán gốc" data-testid="chip-noidung-tat-toan-goc" aria-pressed="false">Tất toán gốc</button>
@@ -259,46 +284,32 @@ body.kb #sumbar .l1,body.kb #sumbar .sm{position:absolute;width:1px;height:1px;o
       <div id="tt-note" role="status"></div>
     </div>
     <div class="card">
-      <label class="f"><span id="lb-phai">Số tiền phải nộp (đ)</span>
+      <label class="f inl"><span id="lb-phai">Phải nộp (đ)</span>
         <input type="text" id="f-phai" data-testid="input-phainop" class="money-in" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" placeholder="0"></label>
-    </div>
-    <div class="card voice" id="voice">
-      <div class="row2">
-        <select id="f-doc" data-testid="select-doc" aria-label="Chế độ giọng đọc">
-          <option value="ket-qua">Đọc thừa/thiếu</option>
-          <option value="tat">Tắt đọc</option>
-        </select>
-        <button type="button" class="btn" id="b-doclai" data-testid="btn-doc-lai" aria-label="Đọc lại kết quả">Đọc lại</button>
-        <button type="button" class="btn" id="b-dung" data-testid="btn-dung-doc" aria-label="Dừng đọc">Dừng</button>
-      </div>
-      <div class="st" id="doc-st" data-testid="doc-trang-thai" role="status"></div>
-      <div class="vb" id="doc-vb" data-testid="doc-van-ban" aria-live="off"></div>
     </div>
     <div class="card">
       <h2>Số tờ theo mệnh giá</h2>
-      <div class="lg"><b style="color:var(--c-mg)">Mệnh giá (màu như tờ tiền)</b> · <b style="color:var(--c-to)">Số tờ</b> · <b style="color:var(--c-tt)">Thành tiền</b></div>
       <div id="rows"></div>
     </div>
     <div class="card bchu" id="bchu">
-      <div class="bc-t">Tổng cộng: <b id="o-tc" data-testid="out-tongcong">0 đ</b></div>
-      <div class="bc-s">Tổng số tờ: <span id="o-tcto">0</span> tờ</div>
+      <div class="bc-t">Tổng cộng: <b id="o-tc" data-testid="out-tongcong">0 đ</b> <span class="bc-s">· <span id="o-tcto">0</span> tờ</span></div>
       <div class="bc-c">Bằng chữ: <span id="o-bchu" data-testid="out-bangchu">—</span></div>
-      <button type="button" class="btn pri" id="b-chep" data-testid="btn-chep">Chép sang phiếu giấy</button>
-      <div class="bc-n">Bảng này chỉ hỗ trợ tính. Hãy đối chiếu lại với phiếu giấy trước khi ký.</div>
-    </div>
-    <div class="bn2 bn-luu" id="bn-luu" hidden role="status">✔ Đã lưu xong. Xem lại ở tab "Đã lưu".</div>
-    <div class="card">
+      <div class="bn2 bn-luu" id="bn-luu" hidden role="status">✔ Đã lưu xong. Xem lại ở tab "Đã lưu".</div>
       <div class="acts" id="actions">
-        <button type="button" class="btn pri big" id="b-luu" data-testid="btn-luu">LƯU BẢN KÊ</button>
-        <button type="button" class="btn pri big" id="b-capnhat" data-testid="btn-capnhat" hidden>LƯU THAY ĐỔI</button>
+        <div class="acts1">
+          <button type="button" class="btn pri big" id="b-luu" data-testid="btn-luu">LƯU BẢN KÊ</button>
+          <button type="button" class="btn pri big" id="b-capnhat" data-testid="btn-capnhat" hidden>LƯU THAY ĐỔI</button>
+          <button type="button" class="btn" id="b-chep" data-testid="btn-chep">Chép sang phiếu</button>
+        </div>
         <div class="acts2">
           <button type="button" class="btn" id="b-moi" data-testid="btn-lammoi">Kê bản mới</button>
           <button type="button" class="btn" id="b-cp" data-testid="btn-saochep">Sao chép gửi Zalo</button>
         </div>
       </div>
       <textarea class="cp" id="cp-fallback" readonly hidden aria-label="Văn bản để sao chép thủ công"></textarea>
+      <div class="bc-n">Bảng này chỉ hỗ trợ tính. Hãy đối chiếu lại với phiếu giấy trước khi ký.</div>
     </div>
-    <div class="ver">Bản 1/12 (tất toán gốc bù trừ tiết kiệm)<br>Cre: L.K.T 2026</div>
+    <div class="ver">Bản 1/12 (giao diện gọn)<br>Cre: L.K.T 2026</div>
   </section>
 
   <section id="panel-huongdan" role="tabpanel" aria-labelledby="tab-huongdan" hidden>
@@ -336,9 +347,22 @@ body.kb #sumbar .l1,body.kb #sumbar .sm{position:absolute;width:1px;height:1px;o
         <li>Bấm <b>Kê xong</b> để <b>nghe</b> thừa hay thiếu bao nhiêu. Chữ <b>THIẾU</b>, <b>THỪA</b>, <b>ĐỦ</b> cũng hiện ở thanh dưới.</li>
         <li>Bấm <b>Lưu bản kê</b>. Xem lại ở tab <b>Đã lưu</b>.</li>
       </ol>
-      <div class="tip">Nghe lại bằng nút <b>Đọc lại</b>, dừng bằng nút <b>Dừng</b>. Nơi ồn hoặc không muốn nghe thì chọn <b>"Tắt đọc"</b> ở ô Giọng đọc.</div>
+      <div class="tip">Nghe lại bằng nút <b>Kê xong</b> ở thanh dưới. Tắt hoặc bật loa bằng nút hình loa 🔊 ngay cạnh. Nơi ồn thì chọn <b>"Tắt đọc"</b> ở mục <b>Giọng đọc</b> bên dưới.</div>
     </div>
   <div class="ver">Cre: L.K.T 2026</div>
+    <div class="card voice" id="voice">
+      <h2>Giọng đọc</h2>
+      <div class="row2">
+        <select id="f-doc" data-testid="select-doc" aria-label="Chế độ giọng đọc">
+          <option value="ket-qua">Đọc thừa/thiếu</option>
+          <option value="tat">Tắt đọc</option>
+        </select>
+        <button type="button" class="btn" id="b-doclai" data-testid="btn-doc-lai" aria-label="Đọc lại kết quả">Đọc lại</button>
+        <button type="button" class="btn" id="b-dung" data-testid="btn-dung-doc" aria-label="Dừng đọc">Dừng</button>
+      </div>
+      <div class="st" id="doc-st" data-testid="doc-trang-thai" role="status"></div>
+      <div class="vb" id="doc-vb" data-testid="doc-van-ban" aria-live="off"></div>
+    </div>
   </section>
 
   <section id="panel-daluu" role="tabpanel" aria-labelledby="tab-daluu" hidden>
@@ -699,8 +723,8 @@ function syncTT(f){
   $("card-tt").hidden=!on;
   fPhai.readOnly=on;
   var lb=$("lb-phai");
-  if(on&&!lb.firstElementChild){lb.textContent="";var sp=document.createElement("span");sp.className="n1 c";sp.textContent="3";lb.appendChild(sp);lb.appendChild(document.createTextNode("Số tiền phải nộp = 1 trừ 2 (tự tính)"));}
-  else if(!on&&lb.firstElementChild){lb.textContent="Số tiền phải nộp (đ)";}
+  if(on&&!lb.firstElementChild){lb.textContent="";var sp=document.createElement("span");sp.className="n1 c";sp.textContent="3";lb.appendChild(sp);lb.appendChild(document.createTextNode("Phải nộp = 1 trừ 2"));}
+  else if(!on&&lb.firstElementChild){lb.textContent="Phải nộp (đ)";}
   if(on){
     fPhai.value=f.phaiNop?fmt(f.phaiNop):"0";
     var n=$("tt-note");
@@ -910,7 +934,7 @@ function bindVoice(){
   });
   $("b-kexong").addEventListener("click",function(){
     if(!synthOf()){sayResult(true);return;}
-    if(docMode==="tat"){$("doc-vb").textContent=resultText();toast("Đang tắt đọc; bấm Đọc lại để nghe");return;}
+    if(docMode==="tat"){$("doc-vb").textContent=resultText();toast("Đang tắt đọc; bấm Kê xong để nghe");return;}
     sayResult(false);
   });
   /* Không để nút trên thanh tổng cướp focus: giữ bàn phím mở và bố cục không dịch chuyển giữa lúc chạm và lúc nhả */
