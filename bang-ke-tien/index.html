@@ -58,6 +58,18 @@ input[type=text],input[type=date],input[type=search],select{
   display:block;width:100%;min-height:44px;font-size:16px;padding:8px 10px;margin-top:4px;
   background:var(--inputbg);color:var(--text);border:1px solid var(--line2);border-radius:8px;min-width:0;max-width:100%}
 input:focus,select:focus,button:focus-visible{outline:3px solid var(--primary);outline-offset:1px}
+#card-tt{border:2px solid var(--c-to);background:var(--card)}
+#card-tt h3{margin:0 0 8px;font-size:18px;color:var(--c-to)}
+#card-tt label.f{display:block;font-weight:800;font-size:17px;margin-bottom:10px}
+.n1{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:50%;text-align:center;color:#fff;font-size:15px;margin-right:6px}
+.n1.a{background:var(--c-to)}.n1.b{background:var(--c-tt)}.n1.c{background:var(--pay-b)}
+#f-duno{border:2px solid var(--c-to)!important}
+#f-tk{border:2px solid var(--c-tt)!important}
+#card-tt input{width:100%;margin-top:6px}
+#tt-note{font-size:16px;font-weight:700;line-height:1.4;color:var(--c-tt)}
+#f-phai[readonly]{background:var(--pay-bg);border-style:dashed!important;font-weight:900;font-size:24px!important}
+#lb-phai{display:block}
+label.f:has(#lb-phai .n1){font-weight:800;font-size:17px}
 .money-in{font-size:20px!important;font-weight:700;text-align:right}
 #f-phai{border:2px solid var(--pay-b)!important;color:var(--pay-b)}
 .fl{display:block;margin-bottom:6px;font-weight:600;font-size:14px;color:var(--muted)}
@@ -238,8 +250,16 @@ body.kb #sumbar .l1,body.kb #sumbar .sm{position:absolute;width:1px;height:1px;o
           <option value="Khác">Khác</option>
         </select></div>
     </div>
+    <div class="card" id="card-tt" hidden>
+      <h3>Tất toán gốc: bù trừ với tiền tiết kiệm</h3>
+      <label class="f"><span class="n1 a">1</span>Dư nợ gốc (đ)
+        <input type="text" id="f-duno" data-testid="input-duno" class="money-in" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" placeholder="0"></label>
+      <label class="f"><span class="n1 b">2</span>Số dư tiết kiệm bù trừ (đ)
+        <input type="text" id="f-tk" data-testid="input-tietkiem" class="money-in" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" placeholder="0"></label>
+      <div id="tt-note" role="status"></div>
+    </div>
     <div class="card">
-      <label class="f">Số tiền phải nộp (đ)
+      <label class="f"><span id="lb-phai">Số tiền phải nộp (đ)</span>
         <input type="text" id="f-phai" data-testid="input-phainop" class="money-in" inputmode="numeric" pattern="[0-9.]*" autocomplete="off" placeholder="0"></label>
     </div>
     <div class="card voice" id="voice">
@@ -278,7 +298,7 @@ body.kb #sumbar .l1,body.kb #sumbar .sm{position:absolute;width:1px;height:1px;o
       </div>
       <textarea class="cp" id="cp-fallback" readonly hidden aria-label="Văn bản để sao chép thủ công"></textarea>
     </div>
-    <div class="ver">Bản 16/11 tối (bảng kẻ khung)<br>Cre: L.K.T 2026</div>
+    <div class="ver">Bản 1/12 (tất toán gốc bù trừ tiết kiệm)<br>Cre: L.K.T 2026</div>
   </section>
 
   <section id="panel-huongdan" role="tabpanel" aria-labelledby="tab-huongdan" hidden>
@@ -448,7 +468,7 @@ var storage=(function(){
     for(i=0;i<DEN.length;i++)so[DEN[i]]=safeInt(r.soTo&&r.soTo[DEN[i]],MAX_TO);
     var o={id:String(r.id),ngayLuu:String(r.ngayLuu||""),ngay:String(r.ngay||""),nguoiNop:String(r.nguoiNop||""),
       noiDung:String(r.noiDung||"Khác"),ghiChu:String(r.ghiChu||""),
-      phaiNop:safeInt(r.phaiNop,MAX_MONEY),soTo:so,xuLe:safeInt(r.xuLe,MAX_MONEY)};
+      phaiNop:safeInt(r.phaiNop,MAX_MONEY),duNo:safeInt(r.duNo,MAX_MONEY),tietKiem:safeInt(r.tietKiem,MAX_MONEY),soTo:so,xuLe:safeInt(r.xuLe,MAX_MONEY)};
     var c=calc(o);o.tong=c.tong;o.chenhLech=c.chenh;return o;
   }
   function lsGet(k){try{return window.localStorage.getItem(k);}catch(e){return undefined;}}
@@ -550,7 +570,8 @@ var xlRow=null;
 function leSum(){return DEN_LE.reduce(function(a,m){return a+(toInputs[m]?toInt(toInputs[m].inp.value,5):0);},0);}
 function leToggleText(){var t=$("le-toggle"),box=$("le-box");if(!t)return;var n=leSum();t.textContent="Tiền lẻ 500 · 200 · 100"+(n>0&&box.hidden?"  (đã có "+n+" tờ)":"")+(box.hidden?"  ▾":"  ▴");}
 function leOpen(v){var box=$("le-box"),t=$("le-toggle");if(!box)return;box.hidden=!v;t.setAttribute("aria-expanded",String(v));leToggleText();}
-var fNgay=$("f-ngay"),fTen=$("f-ten"),fNd=$("f-nd"),fPhai=$("f-phai"),fXl;
+var fNgay=$("f-ngay"),fTen=$("f-ten"),fNd=$("f-nd"),fPhai=$("f-phai"),fDuNo=$("f-duno"),fTk=$("f-tk"),fXl;
+function isTT(){return fNd.value==="Tất toán gốc";}
 
 var toastT=null;
 function toast(msg){
@@ -610,13 +631,13 @@ function buildRows(){
 }
 /* C2 Enter sang ô kế tiếp; C3 chọn hết khi focus */
 function bindOrder(){
-  var order=[fPhai].concat(DEN.map(function(m){return toInputs[m].inp;}),[fXl]);
+  var order=[fDuNo,fTk,fPhai].concat(DEN.map(function(m){return toInputs[m].inp;}),[fXl]);
   order.forEach(function(el,i){
     el.setAttribute("enterkeyhint",i<order.length-1?"next":"done");
     el.addEventListener("keydown",function(e){
       if(e.key==="Enter"&&!e.isComposing){
         e.preventDefault();
-        var k=i+1;while(order[k]&&!order[k].offsetParent)k++;
+        var k=i+1;while(order[k]&&(!order[k].offsetParent||order[k].readOnly))k++;
         var n=order[k];
         if(n)n.focus();else el.blur();
       }
@@ -649,12 +670,14 @@ function draftSched(){clearTimeout(draftT);draftT=setTimeout(draftNow,250);}
 function draftClear(){clearTimeout(draftT);try{localStorage.removeItem(KEY_DRAFT);}catch(e){}}
 function getForm(){
   var so={};DEN.forEach(function(mg){so[mg]=toInt(toInputs[mg].inp.value,5);});
+  var duNo=toInt(fDuNo.value,MAX_MONEY_DIGITS),tk=toInt(fTk.value,MAX_MONEY_DIGITS),tt=isTT();
   return {ngay:fNgay.value||todayStr(),nguoiNop:fTen.value.trim(),noiDung:fNd.value,ghiChu:"",
-    phaiNop:toInt(fPhai.value,MAX_MONEY_DIGITS),soTo:so,xuLe:toInt(fXl.value,MAX_MONEY_DIGITS)};
+    duNo:tt?duNo:0,tietKiem:tt?tk:0,
+    phaiNop:tt?Math.max(0,duNo-tk):toInt(fPhai.value,MAX_MONEY_DIGITS),soTo:so,xuLe:toInt(fXl.value,MAX_MONEY_DIGITS)};
 }
 function sigOf(f){var g=Object.assign({},f);if(!dateTouched)g.ngay="";return JSON.stringify(g);}
 function isDirty(){return sigOf(getForm())!==baseSig;}
-function isBlank(f){return !f.nguoiNop&&!f.phaiNop&&!f.xuLe&&!DEN.some(function(m){return f.soTo[m];});}
+function isBlank(f){return !f.nguoiNop&&!f.phaiNop&&!f.duNo&&!f.tietKiem&&!f.xuLe&&!DEN.some(function(m){return f.soTo[m];});}
 function syncChips(){
   document.querySelectorAll(".chip").forEach(function(c){c.setAttribute("aria-pressed",String(c.getAttribute("data-v")===fNd.value));});
 }
@@ -663,6 +686,7 @@ function setForm(r){
   if(fNd.value!==(r.noiDung||"Khác"))fNd.value="Khác";
   syncChips();
   fPhai.value=r.phaiNop?fmt(r.phaiNop):"";
+  fDuNo.value=r.duNo?fmt(r.duNo):"";fTk.value=r.tietKiem?fmt(r.tietKiem):"";
   DEN.forEach(function(mg){var n=r.soTo&&r.soTo[mg]?Number(r.soTo[mg]):0;toInputs[mg].inp.value=n?String(n):"";});
   fXl.value=r.xuLe?fmt(r.xuLe):"";
   xlRow.hidden=!r.xuLe;
@@ -670,8 +694,21 @@ function setForm(r){
   syncCommitted();
   recompute();
 }
+function syncTT(f){
+  var on=isTT();
+  $("card-tt").hidden=!on;
+  fPhai.readOnly=on;
+  var lb=$("lb-phai");
+  if(on&&!lb.firstElementChild){lb.textContent="";var sp=document.createElement("span");sp.className="n1 c";sp.textContent="3";lb.appendChild(sp);lb.appendChild(document.createTextNode("Số tiền phải nộp = 1 trừ 2 (tự tính)"));}
+  else if(!on&&lb.firstElementChild){lb.textContent="Số tiền phải nộp (đ)";}
+  if(on){
+    fPhai.value=f.phaiNop?fmt(f.phaiNop):"0";
+    var n=$("tt-note");
+    n.textContent=(f.tietKiem>f.duNo&&f.duNo>0)?"Tiền tiết kiệm đủ bù, không phải nộp thêm. Tiết kiệm còn dư "+money(f.tietKiem-f.duNo)+".":(f.duNo>0?"Dư nợ "+money(f.duNo)+" trừ tiết kiệm "+money(f.tietKiem)+" = phải nộp "+money(f.phaiNop)+".":"Nhập dư nợ gốc và số dư tiết kiệm, ô phải nộp tự tính.");
+  }
+}
 function recompute(){
-  var f=getForm(),c=calc(f);
+  var f=getForm(),c=calc(f);syncTT(f);
   DEN.forEach(function(mg){var n=f.soTo[mg],v=n*mg,x=toInputs[mg];x.tt.textContent=money(v);x.tt.className="tt"+(v>0?" has":"");x.row.className="row"+(n>0?" has":"")+(isBig(mg,n)?" big":"");x.inp.classList.toggle("zero",n===0);});
   $("o-tong").textContent=money(c.tong);
   $("o-tc").textContent=money(c.tong);$("o-tcto").textContent=String(c.tongTo);leToggleText();
@@ -762,6 +799,7 @@ function recText(r){
   var c=calc(r),L=["BẢNG KÊ TIỀN","Ngày: "+fmtDate(r.ngay),"Người nộp: "+(r.nguoiNop||"(chưa ghi)"),"Nội dung: "+r.noiDung];
   DEN.forEach(function(mg){var n=r.soTo[mg]||0;if(n)L.push(fmt(mg)+" x "+n+" = "+money(n*mg));});
   if(r.xuLe)L.push("Xu/lẻ: "+money(r.xuLe));
+  if(r.noiDung==="Tất toán gốc"&&(r.duNo||r.tietKiem))L.push("Dư nợ gốc: "+money(r.duNo||0),"Tiết kiệm bù trừ: "+money(r.tietKiem||0));
   L.push("Tổng số tờ: "+c.tongTo,"Tổng đã kê: "+money(c.tong),"Phải nộp: "+money(c.phai),nhanText(c.chenh));
   return L.join("\n");
 }
@@ -896,7 +934,7 @@ function newId(){return "bk"+Date.now().toString(36)+Math.random().toString(36).
 function makeRec(id,ngayLuu){
   var f=getForm(),c=calc(f);
   return {id:id,ngayLuu:ngayLuu,ngay:f.ngay,nguoiNop:f.nguoiNop,noiDung:f.noiDung,ghiChu:f.ghiChu,
-    phaiNop:f.phaiNop,soTo:f.soTo,xuLe:f.xuLe,tong:c.tong,chenhLech:c.chenh};
+    phaiNop:f.phaiNop,duNo:f.duNo,tietKiem:f.tietKiem,soTo:f.soTo,xuLe:f.xuLe,tong:c.tong,chenhLech:c.chenh};
 }
 async function saveNew(){
   if(saving)return false;
@@ -1046,7 +1084,7 @@ var chepPrev=null;
 function openChep(){
   var f=getForm(),c=calc(f),L=$("chep-list");L.textContent="";
   var info=$("chep-info");info.textContent="";
-  [["Người nộp: ",f.nguoiNop||"(chưa ghi)"],["Nội dung: ",f.noiDung],["Ngày: ",fmtDate(f.ngay)]].forEach(function(p){
+  [["Người nộp: ",f.nguoiNop||"(chưa ghi)"],["Nội dung: ",f.noiDung],["Ngày: ",fmtDate(f.ngay)]].concat(f.noiDung==="Tất toán gốc"?[["Dư nợ gốc: ",money(f.duNo)],["Tiết kiệm bù trừ: ",money(f.tietKiem)],["Phải nộp: ",money(f.phaiNop)]]:[]).forEach(function(p){
     info.appendChild(h("div",{},[h("span",{text:p[0]}),document.createTextNode(p[1])]));});
   L.appendChild(h("div",{class:"cp-hd"},[h("div",{text:"✔"}),h("div",{text:"Loại tiền"}),h("div",{text:"Số tờ"}),h("div",{text:"Thành tiền (đ)"})]));
   function row(label,so,tien,on){
@@ -1078,7 +1116,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("chep").
 
 /* Gắn sự kiện */
 buildRows();
-bindMoney(fPhai);
+bindMoney(fPhai);bindMoney(fDuNo);bindMoney(fTk);
 bindVoice();
 bindOrder();
 [fNgay,fTen,fNd].forEach(function(e){e.addEventListener("input",recompute);});
