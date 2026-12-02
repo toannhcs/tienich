@@ -188,14 +188,14 @@ function readRows(doc,ss){
   }
   return rows;
 }
-const H_XA=['XA','XA PHUONG','TEN XA','DIA BAN','XA THI TRAN'];
-const H_TT=['TEN TO TRUONG','TO TRUONG','TRUONG TO'];
-const H_MT=['MA TO','MA TO TK VV','MA TO TKVV'];
+const H_XA=['XA','TENXA','XA PHUONG','TEN XA','DIA BAN','XA THI TRAN'];
+const H_TT=['TENTT','TEN TO TRUONG','TO TRUONG','TRUONG TO'];
+const H_MT=['MATO','MA TO','MA TO TK VV','MA TO TKVV'];
 const H_MTT=['MA T TR','MA TT','MA TO TRUONG','MA KH TO TRUONG'];
-const H_MKH=['MA KH','MA KHACH HANG','MA KHACH'];
+const H_MKH=['MAKH','MA KH','MA KHACH HANG','MA KHACH'];
 const H_TB=['THON BAN','THON','XOM','THON XOM','THON XOM BAN'];
 const H_TP=['TEN TO PHO','TO PHO'];
-const H_TKH=['TEN KH','TEN KHACH HANG','HO TEN','HO VA TEN'];
+const H_TKH=['TENKH','TEN KH','TEN KHACH HANG','HO TEN','HO VA TEN'];
 const H_DG=['TEN DIEM GD','DIEM GIAO DICH','TEN DIEM GIAO DICH'];
 function findHeader(rows){
   for(const r of rows.slice(0,40)){
