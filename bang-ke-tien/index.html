@@ -90,8 +90,8 @@ label.f:has(#lb-phai .n1){font-weight:800;font-size:17px}
 .le-box{border-top:1px dashed var(--line);margin-top:6px}
 .d20000{background:#2858ad}.d10000{background:#8f6504}.d5000{background:#476b94}.d2000{background:#5f6772}.d1000{background:#7a4a8c}
 .row.big{background:#fff1d6;outline:3px solid #e08a00;outline-offset:-2px;border-radius:8px}
-.row.big .tt::after{content:" ⚠ Kiểm tra lại số tờ";color:#9a5a00;font-size:14px;font-weight:800}
-.row.has{background:var(--okbg);margin:0 -6px;padding-left:6px;padding-right:6px;border-radius:8px}
+.row.big .tt::after{content:" ⚠";color:#9a5a00;font-size:16px;font-weight:800}
+.row.has{background:var(--okbg);border-radius:8px}
 .ver{text-align:center;font-size:14px;color:var(--muted);margin:2px 0 10px}
 .lg{font-size:14px;margin:-4px 0 4px;color:var(--muted)}
 .lg b{font-weight:800}
@@ -232,8 +232,7 @@ label.f.inl{display:flex;align-items:center;gap:10px;margin:0}
 label.f.inl #lb-phai{flex:1 1 38%;font-size:17px;font-weight:800;color:var(--pay-t);line-height:1.25}
 label.f.inl input{flex:1 1 58%;width:auto;margin:0}
 label.f:has(#lb-phai .n1){font-size:17px}
-.row{padding:4px 0}
-.row.has{padding-left:6px;padding-right:6px}
+.row{padding:4px 6px;margin:0}
 .le-toggle{margin:6px 0 0;min-height:48px}
 h2{margin:0 0 6px}
 .bchu .bc-t{font-size:20px}
@@ -245,6 +244,16 @@ h2{margin:0 0 6px}
 .acts1 #b-chep{flex:1 1 0;min-height:64px;font-size:16px;line-height:1.2;border-color:var(--primary);color:var(--primary)}
 .acts2{margin-top:8px}
 .bchu .bc-n{margin-top:8px}
+/* Màn hẹp (iPhone nhỏ 320px): hàng không được xuống dòng, bộ -/+ thu nhỏ để thẳng cột */
+@media (max-width:350px){
+.row{flex-wrap:nowrap;gap:4px}
+.lbl{flex:1 1 0;min-width:0}
+.tt{font-size:15px}
+.row.has .tt,.row.big .tt{font-size:15px}
+.mg.note{font-size:17px;padding:3px 8px}
+.step button{width:40px}
+.step input{width:50px;margin:0 3px;font-size:20px}
+}
 </style>
 </head>
 <body>
@@ -309,7 +318,7 @@ h2{margin:0 0 6px}
       <textarea class="cp" id="cp-fallback" readonly hidden aria-label="Văn bản để sao chép thủ công"></textarea>
       <div class="bc-n">Bảng này chỉ hỗ trợ tính. Hãy đối chiếu lại với phiếu giấy trước khi ký.</div>
     </div>
-    <div class="ver">Bản 1/12 (giao diện gọn)<br>Cre: L.K.T 2026</div>
+    <div class="ver">Bản 16/12 (hàng thẳng cột)<br>Cre: L.K.T 2026</div>
   </section>
 
   <section id="panel-huongdan" role="tabpanel" aria-labelledby="tab-huongdan" hidden>
