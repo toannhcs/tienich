@@ -245,9 +245,12 @@ h2{margin:0 0 6px}
 .acts2{margin-top:8px}
 .bchu .bc-n{margin-top:8px}
 /* Màn hẹp (iPhone nhỏ 320px): hàng không được xuống dòng, bộ -/+ thu nhỏ để thẳng cột */
-@media (max-width:350px){
-.row{flex-wrap:nowrap;gap:4px}
+.row{flex-wrap:nowrap}
+@media (max-width:400px){.row.big .tt::after{content:""}}
 .lbl{flex:1 1 0;min-width:0}
+.tt{overflow:hidden;text-overflow:clip}
+@media (max-width:350px){
+.row{gap:4px}
 .tt{font-size:15px}
 .row.has .tt,.row.big .tt{font-size:15px}
 .mg.note{font-size:17px;padding:3px 8px}
@@ -318,7 +321,7 @@ h2{margin:0 0 6px}
       <textarea class="cp" id="cp-fallback" readonly hidden aria-label="Văn bản để sao chép thủ công"></textarea>
       <div class="bc-n">Bảng này chỉ hỗ trợ tính. Hãy đối chiếu lại với phiếu giấy trước khi ký.</div>
     </div>
-    <div class="ver">Bản 16/12 (hàng thẳng cột)<br>Cre: L.K.T 2026</div>
+    <div class="ver">Bản 16/12b (hàng thẳng cột)<br>Cre: L.K.T 2026</div>
   </section>
 
   <section id="panel-huongdan" role="tabpanel" aria-labelledby="tab-huongdan" hidden>
