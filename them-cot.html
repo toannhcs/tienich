@@ -5,71 +5,88 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
-<title>Thêm cột Điểm giao dịch và Cán bộ</title>
+<title>Xử lý file rà soát tín dụng</title>
 <style>
-:root{--bg:#f3f5f7;--card:#fff;--text:#1a1f24;--muted:#54606c;--line:#d5dbe1;--line2:#7d8a97;--primary:#0a5cc2;--onprimary:#fff;--ok:#0a7a3d;--bad:#c62828;--okbg:#e3f4ea;--badbg:#fdeaea;--warnbg:#fff4d6;--warntx:#5c4400;--inputbg:#fff}
-@media (prefers-color-scheme:dark){:root{--bg:#101418;--card:#1b2127;--text:#eef2f5;--muted:#a9b4be;--line:#36404a;--line2:#7a8794;--primary:#7bb8ff;--onprimary:#06121f;--ok:#5fd38a;--bad:#ff8f87;--okbg:#14301f;--badbg:#3a1a1a;--warnbg:#3b3110;--warntx:#ffe29a;--inputbg:#12171c}}
+:root{--bg:#f4f6f9;--card:#fff;--text:#1b2430;--muted:#566270;--line:#dde3ea;--line2:#8693a1;--head:#eef2f7;--primary:#1f4e78;--onprimary:#fff;--ok:#0a7a3d;--bad:#c62828;--new:#b45309;--okbg:#e6f4ec;--badbg:#fdeaea;--warnbg:#fff5da;--warntx:#5c4400;--inputbg:#fff;--bar:#cfe8d8}
+@media (prefers-color-scheme:dark){:root{--bg:#101418;--card:#1b2127;--text:#eef2f5;--muted:#a9b4be;--line:#36404a;--line2:#7a8794;--head:#232b33;--primary:#8cc0f0;--onprimary:#06121f;--ok:#5fd38a;--bad:#ff8f87;--new:#ffb860;--okbg:#14301f;--badbg:#3a1a1a;--warnbg:#3b3110;--warntx:#ffe29a;--inputbg:#12171c;--bar:#1f4a31}}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
-.wrap{max-width:760px;margin:0 auto;padding:12px 12px 40px}
-h1{font-size:21px;margin:4px 0 4px}h2{font-size:16px;margin:0 0 8px}
-.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-.drop{border:2px dashed var(--line2);border-radius:12px;padding:28px 12px;text-align:center;cursor:pointer;background:var(--inputbg)}
-.drop.on{border-color:var(--primary);background:var(--okbg)}
-.drop b{display:block;font-size:17px;margin-bottom:4px}
-.btn{min-height:46px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-weight:700;padding:8px 14px;cursor:pointer}
+body{background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 16px 48px}
+header{margin-bottom:16px}
+h1{font-size:23px;line-height:1.25;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}h3{font-size:15px;margin:20px 0 6px}
+.sub{color:var(--muted);margin:0;max-width:75ch}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px}
+.pad{padding:16px}
+.drop{border:2px dashed var(--line2);border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--card);color:var(--muted)}
+.drop:hover,.drop.on{border-color:var(--primary);background:var(--head)}
+.drop b{display:block;font-size:17px;color:var(--text)}
+.btn{display:inline-flex;align-items:center;min-height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--card);color:var(--text);font:inherit;font-weight:600;padding:6px 14px;cursor:pointer;text-decoration:none}
 .btn.pri{background:var(--primary);color:var(--onprimary);border-color:var(--primary)}
-.btn:focus-visible,.drop:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:1px}
-.msg{border-radius:8px;padding:9px 11px;margin:8px 0;font-size:15px}
+.btn:focus-visible,.drop:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--primary);outline-offset:1px}
+.msg{border-radius:8px;padding:9px 12px;margin:10px 0}
 .msg.ok{background:var(--okbg);color:var(--ok)}.msg.bad{background:var(--badbg);color:var(--bad)}.msg.warn{background:var(--warnbg);color:var(--warntx)}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.top p{margin:0}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-top:14px;border-top:1px solid var(--line)}
+.kpi div{padding:12px 12px 4px 0}
+.kpi span{display:block;font-size:13px;color:var(--muted)}
+.kpi b{font-size:25px;line-height:1.2;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-th{background:var(--bg)}
-input[type=text]{width:100%;min-height:40px;font-size:15px;padding:6px 8px;border:1px solid var(--line2);border-radius:8px;background:var(--inputbg);color:var(--text)}
+th,td{padding:7px 10px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--head);font-weight:600;font-size:13px}
+tr:last-child>td{border-bottom:0}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.n{white-space:normal}.g{border-left:1px solid var(--line)}
+.z{color:var(--line2)}.c-ok{color:var(--ok)}.c-new{color:var(--new);font-weight:700}.st{font-weight:700}
+tr.tot td{background:var(--head);font-weight:700}
+.rate i{display:block;width:88px;height:5px;margin:3px 0 0 auto;border-radius:3px;background:var(--line)}.rate i u{display:block;height:100%;border-radius:3px;background:var(--ok)}
+input[type=text]{width:100%;min-height:38px;font:inherit;padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--inputbg);color:var(--text)}
+input[type=file]{font:inherit;max-width:100%;color:var(--text)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-details summary{cursor:pointer;font-weight:700;min-height:32px}
+.set details{border-bottom:1px solid var(--line)}.set details:last-child{border-bottom:0}
+.set summary{cursor:pointer;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;list-style:none}
+.set summary::-webkit-details-marker{display:none}
+.set summary b::before{content:"›";display:inline-block;width:16px;transition:transform .15s}.set details[open] summary b::before{transform:rotate(90deg)}
+.set summary span{color:var(--muted)}
+.set .in{padding:0 16px 16px}
+.more summary{cursor:pointer;font-weight:600;padding:6px 0}
 .small{font-size:13px;color:var(--muted)}
-.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>Thêm cột Điểm giao dịch và Cán bộ</h1>
-<p class="sub">Kéo file Excel (.xlsx) vào ô dưới. Công cụ tự tìm cột <b>Xã</b>, <b>Tên tổ trưởng</b>, <b>Mã tổ</b> theo tên tiêu đề và thêm 2 cột ở cuối bảng. Dữ liệu xử lý ngay trên máy, không gửi đi đâu.</p>
+<header>
+<h1>Xử lý file rà soát tín dụng</h1>
+<p class="sub">Kéo file Excel vào, công cụ tự nhận ra loại file, thêm cột cán bộ phụ trách và lập bảng tổng hợp. File được xử lý ngay trên máy này.</p>
+</header>
 
-<p class="small" id="srvStat"></p>
-<div class="card">
-<div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn hoặc kéo file Excel vào đây"><b>Kéo file Excel vào đây</b>hoặc bấm để chọn file (.xlsx, .xlsm)</div>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn hoặc kéo file Excel vào đây"><b>Kéo file Excel vào đây hoặc bấm để chọn</b>Cảnh báo sai sót BC_SAISOT · Khách có TK 105 chưa đóng · Danh sách khác có cột Xã</div>
 <input type="file" id="file" accept=".xlsx,.xlsm" hidden>
-<div id="out"></div>
-</div>
+<div id="out" aria-live="polite"></div>
 
-<div class="card">
-<details id="dCB"><summary>Cán bộ tín dụng phụ trách theo xã (bấm để xem / sửa)</summary>
-<div class="scroll" style="margin-top:8px"><table id="tbCB"><thead><tr><th>Xã</th><th>Cán bộ phụ trách</th></tr></thead><tbody></tbody></table></div>
-<div class="row" style="margin-top:8px"><button class="btn" id="addCB">+ Thêm xã</button><button class="btn" id="resetCB">Về mặc định</button></div>
-<p class="small">Sửa trực tiếp trong bảng, tự lưu trên trình duyệt này. Xã có nhiều cán bộ thì gõ cách nhau bằng dấu phẩy.</p>
-</details>
-</div>
-
-<div class="card">
-<details id="dBase"><summary>Cảnh báo sai sót đầu tháng, mốc để so sánh: <span id="baseInfo"></span></summary>
-<p class="small">Nạp file "BC_SAISOT" đầu tháng một lần để làm mốc. Sau đó kéo file cảnh báo ngày hiện tại vào ô chính ở trên: mỗi sheet thêm cột "So với đầu tháng" (Chưa khắc phục / Mới phát sinh) và trang thống kê số dòng đã khắc phục.</p>
-<input type="file" id="fileBase" accept=".xlsx,.xlsm">
+<h2>Dữ liệu đối chiếu</h2>
+<div class="card set">
+<details id="dBase"><summary><b>Mốc đầu tháng của cảnh báo sai sót</b><span id="baseInfo"></span></summary><div class="in">
+<p class="small">Nạp file BC_SAISOT đầu tháng một lần để làm mốc. Các file ngày sau được so với mốc này để biết lỗi nào đã khắc phục, còn tồn, mới phát sinh. Kho dùng chung chỉ nhận mã đã mã hóa và tên xã; tên khách hàng ở lại trên máy đã nạp mốc.</p>
+<input type="file" id="fileBase" accept=".xlsx,.xlsm" aria-label="Chọn file mốc đầu tháng">
 <div id="outBase"></div>
-<button class="btn" id="resetBase" style="margin-top:8px">Xóa mốc</button>
-</details>
-</div>
-
-<div class="card">
-<details><summary>Danh sách tổ để tra Điểm giao dịch (bấm để cập nhật): <span id="dsInfo"></span></summary>
-<p class="small">Khi có tổ mới hoặc đổi tổ trưởng, kéo file "Danh sách tổ còn hoạt động" vào đây để cập nhật. File cần có các cột Mã tổ, Tên tổ trưởng, Xã/phường, Tên điểm GD.</p>
-<input type="file" id="fileDS" accept=".xlsx,.xlsm">
+<button class="btn" id="resetBase" style="margin-top:10px">Xóa mốc</button>
+</div></details>
+<details id="dCB"><summary><b>Cán bộ phụ trách theo xã</b><span id="cbInfo"></span></summary><div class="in">
+<div class="scroll"><table id="tbCB"><thead><tr><th>Xã</th><th>Cán bộ phụ trách</th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:10px"><button class="btn" id="addCB">Thêm xã</button><button class="btn" id="resetCB">Về mặc định</button></div>
+<p class="small">Sửa trực tiếp trong bảng, tự lưu.</p>
+</div></details>
+<details><summary><b>Danh sách tổ còn hoạt động</b><span id="dsInfo"></span></summary><div class="in">
+<p class="small">Dùng để tra Điểm giao dịch và nhận ra tổ trưởng, tổ phó. Khi có tổ mới hoặc đổi ban quản lý tổ, nạp lại file "Danh sách tổ còn hoạt động" có các cột Mã tổ, Tên tổ trưởng, Mã tổ trưởng, Tên tổ phó, Xã/phường, Tên điểm GD.</p>
+<input type="file" id="fileDS" accept=".xlsx,.xlsm" aria-label="Chọn file danh sách tổ">
 <div id="outDS"></div>
-<button class="btn" id="resetDS" style="margin-top:8px">Về danh sách gốc</button>
-</details>
+<button class="btn" id="resetDS" style="margin-top:10px">Về danh sách gốc</button>
+</div></details>
 </div>
+<p class="small" id="srvStat"></p>
 </div>
 
 <script>
@@ -101,6 +118,8 @@ let SRV=null,MOC=null;      // SRV: kho dùng chung (Cloudflare KV); null nếu 
 const API='https://tienich-api.khanhtoan-hubt.workers.dev';   // kho dùng chung (Cloudflare KV)
 const CRED=API.charAt(0)==='/'?'same-origin':'omit';
 const canEdit=()=>!SRV||SRV.canEdit;
+const num=v=>Number(v||0).toLocaleString('vi-VN');
+const phan=v=>v==null?'–':(v*100).toLocaleString('vi-VN',{maximumFractionDigits:1})+'%';
 async function srvPut(key,value){
   if(!SRV||!SRV.canEdit)return false;
   try{const r=await fetch(API,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({key,value}),credentials:CRED});return r.ok}catch(e){return false}
@@ -108,9 +127,16 @@ async function srvPut(key,value){
 let cbTimer=null;
 function saveCB(){sv('tc_cb',CB);if(SRV){clearTimeout(cbTimer);cbTimer=setTimeout(()=>srvPut('cb',CB),700)}}
 const getBase=()=>SRV?MOC:ld('tc_base',null);
+/* Kho dùng chung chỉ giữ mã băm của khóa đối chiếu và tên xã. Bản đủ tên chỉ nằm trên trình duyệt đã nạp mốc. */
+async function bam(x){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('them-cot|'+x));return Array.from(new Uint8Array(b).slice(0,10)).map(v=>v.toString(16).padStart(2,'0')).join('')}
+async function anTen(obj){
+  const sheets={};for(const [k,l] of Object.entries(obj.sheets))sheets[k]=await Promise.all(l.map(async it=>it[2]===undefined?[await bam(it[0]),'']:[await bam(it[0]),'',it[2]]));
+  return {file:obj.file,ngay:obj.ngay,saved:obj.saved,v:2,sheets};
+}
 async function setBase(obj){
-  if(SRV){const ok=await srvPut('moc',obj);if(ok)MOC=obj;return ok}
-  if(obj)sv('tc_base',obj);else{try{localStorage.removeItem('tc_base')}catch(e){}}return true;
+  if(obj)sv('tc_base',obj);else{try{localStorage.removeItem('tc_base')}catch(e){}}
+  if(!SRV)return true;
+  const v=obj?await anTen(obj):null;const ok=await srvPut('moc',v);if(ok)MOC=v;return ok;
 }
 let DS=ld('tc_ds4',DS0), CB=ld('tc_cb',CB0);   // DS: [maTo,toTruong,xa,diem]; CB: [[xa,canbo]]
 
@@ -126,7 +152,7 @@ function drawCB(){
 }
 $('#addCB').onclick=()=>{if(!canEdit())return;CB.push(['','']);saveCB();drawCB()};
 $('#resetCB').onclick=()=>{if(!canEdit())return;CB=JSON.parse(JSON.stringify(CB0));saveCB();drawCB()};
-function info(){$('#dsInfo').textContent=DS.length?DS.length+' tổ':'chưa có, hãy nạp file Danh sách tổ còn hoạt động'}
+function info(){$('#dsInfo').textContent=DS.length?DS.length+' tổ':'Chưa có, hãy nạp file';$('#cbInfo').textContent=CB.filter(r=>r[0].trim()).length+' xã'}
 $('#resetDS').onclick=async()=>{if(!canEdit())return;DS=DS0;try{localStorage.removeItem('tc_ds4')}catch(e){}if(SRV)await srvPut('ds',DS0);info();$('#outDS').innerHTML='<div class="msg ok">Đã về danh sách gốc.</div>'};
 drawCB();info();
 
@@ -221,6 +247,7 @@ function pickSheet(book){
 
 /* ---------- tra cứu ---------- */
 function buildIdx(){
+  const maTo=new Set(DS.map(r=>maKey(r[0])).filter(Boolean));
   const byMa=new Map(),byTT=new Map(),byTB=new Map(),tpSet=new Set();
   const ttSet=new Set();
   for(const [ma,tt,xa,dg,mtt,tb,tp] of DS){
@@ -232,7 +259,7 @@ function buildIdx(){
     if(!byTT.has(k))byTT.set(k,new Set());byTT.get(k).add(dg);
   }
   const cb=new Map();for(const [xa,c] of CB){if(xa.trim())cb.set(xaKey(xa),c)}
-  return {byMa,byTT,byTB,cb,ttSet,tpSet};
+  return {byMa,byTT,byTB,cb,ttSet,tpSet,maTo};
 }
 function lookup(ix,xa,tt,ma,tb){
   let dg='',note='';
@@ -260,16 +287,23 @@ function addCell(doc,row,ci,text,style,num){
   row.appendChild(c);
 }
 
+function setCell(doc,row,ci,text,style,num){   // ghi đè ô đã có, giữ đúng thứ tự cột
+  const ref=colLet(ci)+num,old=kids(row,'c').find(c=>c.getAttribute('r')===ref);
+  const tmp=doc.createElementNS(NS,'row');addCell(doc,tmp,ci,text,old&&old.getAttribute('s')||style,num);const c=tmp.firstChild;
+  if(old){row.replaceChild(c,old);return}
+  row.insertBefore(c,kids(row,'c').find(x=>colIdx(/^[A-Z]+/.exec(x.getAttribute('r'))[0])>ci)||null);
+}
 function tieuDe(rows,hrow){
   for(const r of rows){if(r.num>=hrow.num)break;for(const c of Object.values(r.cells)){const x=(c.text||'').trim();if(x)return x}}
   return '';
 }
 function ngayTao(file){
-  const m=/_(\d{2})(\d{2})(\d{4})_\d{4}/.exec(file.name)||/(\d{2})[-_.]?(\d{2})[-_.]?(20\d{2})/.exec(file.name);
+  const m=/(?:^|_)(\d{2})(\d{2})(20\d{2})(?!\d)/.exec(file.name)||/(\d{2})[-_.]?(\d{2})[-_.]?(20\d{2})/.exec(file.name);
   if(m)return m[1]+m[2]+m[3];
   const d=file.lastModified?new Date(file.lastModified):new Date();
   const p=n=>String(n).padStart(2,'0');return p(d.getDate())+p(d.getMonth()+1)+d.getFullYear();
 }
+const duoi=file=>(file.name.includes('_'+ngayTao(file))?'_PHAN_TICH':'_'+ngayTao(file))+'.xlsx';
 const tenFile=s=>s.replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
 async function xuLy(file){
   const out=$('#out');out.innerHTML='<div class="msg warn">Đang xử lý…</div>';
@@ -284,35 +318,43 @@ async function xuLy(file){
     const title=tieuDe(rows,h.row.num);
     const mkh=(()=>{for(const [ci,c] of Object.entries(h.row.cells)){if(H_MKH.includes(norm(c.text)))return +ci}return null})();
     const tkh=(()=>{for(const [ci,c] of Object.entries(h.row.cells)){if(H_TKH.includes(norm(c.text)))return +ci}return null})();
-    const rs=/\b105\b/.test(norm(title))&&mkh!=null;   // mẫu "Danh sách khách có 105 chưa đóng..."
     const hdr={};for(const [ci,c] of Object.entries(h.row.cells))hdr[norm(c.text)]=+ci;
+    // mẫu TK 105: tiêu đề hoặc tên file có "105", hoặc danh sách có Mã KH + Số TK + cột tổ trưởng/tổ phó
+    const rs=mkh!=null&&(/\b105\b/.test(norm(title))||/\b105\b/.test(norm(file.name))||(hdr['SO TK']!=null&&(hdr['TO PHO']!=null||hdr['TEN TO PHO']!=null)));
     const cNV=hdr['NGAY GIAI NGAN GAN NHAT']!=null?hdr['NGAY GIAI NGAN GAN NHAT']:hdr['NGAY VAY'],cDH=hdr['NGAY DEN HAN'];
     const cCT=hdr['CHUONG TRINH'];
     const loaiTru=x=>{const n=norm(x);return n==='HSSV'||n.startsWith('CVNHA')};   // học sinh sinh viên, nhà ở xã hội: kỳ hạn dài theo quy định
     const th=cNV!=null&&cDH!=null;                 // mẫu có Ngày vay + Ngày đến hạn: cảnh báo thời hạn
-    const haveDG=hdr['DIEM GIAO DICH']!=null,haveCB=hdr['CAN BO TIN DUNG PHU TRACH']!=null,haveRS=hdr['RA SOAT THONG TIN']!=null,haveTH=hdr['CANH BAO']!=null;
-    let cur=maxc;const cDG=haveDG?null:++cur,cCB=haveCB?null:++cur,cRS=(rs&&!haveRS)?++cur:null,cTH=(th&&!haveTH)?++cur:null;
-    const lastCol=cur;const added=[[cDG,24],[cCB,32],[cRS,22],[cTH,48]].filter(x=>x[0]!=null);
+    const haveDG=hdr['DIEM GIAO DICH']!=null,haveCB=hdr['CAN BO TIN DUNG PHU TRACH']!=null,haveRS=hdr['RA SOAT THONG TIN']!=null,haveTH=hdr['CANH BAO']!=null,cRS0=hdr['RA SOAT THONG TIN'];
+    let cur=maxc;const cDG=haveDG?null:++cur,cCB=haveCB?null:++cur,cRS=rs?(haveRS?cRS0:++cur):null,cGT=(rs&&hdr['TINH TRANG TO']==null)?++cur:null,cTH=(th&&!haveTH)?++cur:null;
+    const lastCol=cur;const added=[[cDG,24],[cCB,32],[haveRS?null:cRS,22],[cGT,26],[cTH,48]].filter(x=>x[0]!=null);
     let nTH=0;
     const hs=h.row.cells[cols.xa].style;
     // tiêu đề: lấy kiểu của ô tiêu đề cuối cùng trong dòng tiêu đề
     const hk=Object.keys(h.row.cells).map(Number);const lastH=h.row.cells[Math.max(...hk)];
     for(const c of kids(h.row.el,'c')){}
     const sd=s.doc.getElementsByTagName('sheetData')[0];
-    let n=0,nDg=0,nCb=0,nTT=0,nTP=0;const bad=[];const sample=[];
+    let n=0,nDg=0,nCb=0;const R105={};const bad=[];const sample=[];
     for(const r of rows){
       r.el.removeAttribute('spans');
-      if(r===h.row){if(cDG!=null)addCell(s.doc,r.el,cDG,'Điểm giao dịch',lastH.style,r.num);if(cCB!=null)addCell(s.doc,r.el,cCB,'Cán bộ tín dụng phụ trách',lastH.style,r.num);if(cRS!=null)addCell(s.doc,r.el,cRS,'Rà soát thông tin',lastH.style,r.num);if(cTH!=null)addCell(s.doc,r.el,cTH,'Cảnh báo',lastH.style,r.num);continue}
+      if(r===h.row){if(cDG!=null)addCell(s.doc,r.el,cDG,'Điểm giao dịch',lastH.style,r.num);if(cCB!=null)addCell(s.doc,r.el,cCB,'Cán bộ tín dụng phụ trách',lastH.style,r.num);if(cRS!=null&&!haveRS)addCell(s.doc,r.el,cRS,'Rà soát thông tin',lastH.style,r.num);if(cGT!=null)addCell(s.doc,r.el,cGT,'Tình trạng tổ',lastH.style,r.num);if(cTH!=null)addCell(s.doc,r.el,cTH,'Cảnh báo',lastH.style,r.num);continue}
       if(r.num<h.row.num)continue;
       const xa=(r.cells[cols.xa]||{}).text;if(!xa||!xa.trim())continue;
       const tt=cols.tt!=null?(r.cells[cols.tt]||{}).text:'';const ma=cols.mt!=null?(r.cells[cols.mt]||{}).text:'';
       const tb=cols.tb!=null?(r.cells[cols.tb]||{}).text:'';const res=lookup(ix,xa,tt,ma,tb);n++;if(res.okDg)nDg++;else bad.push('Dòng '+r.num+': '+res.dg);if(res.okCb)nCb++;else bad.push('Dòng '+r.num+': '+res.cb+' ('+xa+')');
       const st=(r.cells[cols.xa]||{}).style;
       if(cDG!=null)addCell(s.doc,r.el,cDG,res.dg,st,r.num);if(cCB!=null)addCell(s.doc,r.el,cCB,res.cb,st,r.num);
-      if(rs&&cRS!=null){const mk=(r.cells[mkh]||{}).text;const isTT=mk&&ix.ttSet.has(maKey(mk));
+      if(rs){const mk=(r.cells[mkh]||{}).text;const isTT=mk&&ix.ttSet.has(maKey(mk));
+        // tổ trưởng: đúng mã KH; tổ phó: danh sách tổ chỉ có tên nên so tên không dấu trong cùng xã
         const isTP=!isTT&&tkh!=null&&ix.tpSet.has(norm((r.cells[tkh]||{}).text)+'|'+xaKey(xa));
-        if(isTT)nTT++;if(isTP)nTP++;
-        addCell(s.doc,r.el,cRS,isTT?'Tổ trưởng':(isTP?'Có thể là tổ phó':''),st,r.num)}
+        const k=isTT?'tt':isTP?'tp':'tv',m=maKey(ma);
+        // còn mã tổ đang hoạt động = chưa cho ra khỏi tổ
+        const gt=cols.mt==null?'':!m?'Không còn gắn tổ':ix.maTo.has(m)?'Chưa cho ra khỏi tổ':'Tổ không còn hoạt động';
+        const g=R105[res.cb]||(R105[res.cb]={n:0,tt:0,tp:0,con:0,conBQL:0,het:0});g.n++;if(k!=='tv')g[k]++;
+        if(gt==='Chưa cho ra khỏi tổ'){g.con++;if(k!=='tv')g.conBQL++}else if(gt==='Tổ không còn hoạt động')g.het++;
+        const txt=isTT?'Tổ trưởng':isTP?'Có thể là tổ phó':'';
+        if(haveRS)setCell(s.doc,r.el,cRS,txt,st,r.num);else addCell(s.doc,r.el,cRS,txt,st,r.num);
+        if(cGT!=null)addCell(s.doc,r.el,cGT,gt,st,r.num)}
       if(cTH!=null){const lt=cCT!=null&&loaiTru((r.cells[cCT]||{}).text);const a=parseNgay((r.cells[cNV]||{}).text),b=parseNgay((r.cells[cDH]||{}).text);let w='';
         if(lt)w='';else if(a&&b){const m=soThang(a,b);if(m<60){w='Kiểm tra thời hạn món vay dưới 60 tháng ('+m+' tháng)';nTH++}else if(m>60){w='Kiểm tra thời hạn món vay trên 60 tháng ('+m+' tháng)';nTH++}}
         else w='Không đọc được ngày giải ngân/ngày đến hạn';
@@ -329,16 +371,57 @@ async function xuLy(file){
     for(const [ci,w] of added){const c=s.doc.createElementNS(NS,'col');c.setAttribute('min',ci+1);c.setAttribute('max',ci+1);c.setAttribute('width',w);c.setAttribute('customWidth','1');colsEl.appendChild(c)}
     book.zip.file(s.path,new XMLSerializer().serializeToString(s.doc));
     const blob=await book.zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
-    const name=(tenFile(title)||file.name.replace(/\.(xlsx|xlsm)$/i,''))+'_'+ngayTao(file)+'.xlsx';
+    const name=(tenFile(title)||file.name.replace(/\.(xlsx|xlsm)$/i,''))+duoi(file);
     const url=URL.createObjectURL(blob);
     const used=['Xã'+(cols.mt!=null?', Mã tổ':'')+(cols.tt!=null?', Tên tổ trưởng':'')+(cols.tb!=null?', Thôn/bản':'')].join('');
-    let html='<div class="msg ok">Xong: '+n+' dòng.'+(cTH!=null?' Cảnh báo thời hạn khác 60 tháng: '+nTH+' dòng.':'')+(rs?' Rà soát: '+nTT+' dòng là tổ trưởng, '+nTP+' dòng có thể là tổ phó.':'')+' Điểm giao dịch điền được '+nDg+'/'+n+', Cán bộ điền được '+nCb+'/'+n+'. Đã dùng cột: '+esc(used)+'. Sheet: '+esc(s.name)+'.</div>';
+    let html='<section class="card pad" style="margin-top:16px"><div class="top"><p><b>'+esc(title||file.name)+'</b><br><span class="small">'+num(n)+' dòng · điền Cán bộ '+num(nCb)+' · điền Điểm giao dịch '+num(nDg)+' · tra theo '+esc(used)+'</span></p>'
+      +'<a class="btn pri" href="'+url+'" download="'+esc(name)+'">Tải file kết quả</a></div>';
+    if(rs)html+=bang105(R105,cols.mt!=null);
+    if(cTH!=null)html+='<div class="msg '+(nTH?'warn':'ok')+'">Thời hạn khác 60 tháng: '+num(nTH)+' dòng, xem cột "Cảnh báo".</div>';
     if(cols.mt==null&&cols.tt==null&&cols.tb==null)html+='<div class="msg warn">File không có cột Tên tổ trưởng, Mã tổ hoặc Thôn/bản nên không tra được Điểm giao dịch, chỉ điền được Cán bộ.</div>';
-    if(bad.length)html+='<div class="msg warn"><b>Cần kiểm tra ('+bad.length+'):</b><br>'+bad.slice(0,30).map(esc).join('<br>')+(bad.length>30?'<br>…':'')+'</div>';
-    html+='<p><a class="btn pri" style="display:inline-block;text-decoration:none;line-height:30px" href="'+url+'" download="'+esc(name)+'">Tải file đã thêm cột</a></p>';
-    if(sample.length)html+='<div class="scroll"><table><tr><th>Dòng</th><th>Xã</th><th>Điểm giao dịch</th><th>Cán bộ</th></tr>'+sample.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table></div><p class="small">Xem nhanh 5 dòng đầu.</p>';
+    if(bad.length)html+='<details class="more"><summary>'+num(bad.length)+' chỗ chưa tra được</summary><p class="small">'+bad.slice(0,50).map(esc).join('<br>')+(bad.length>50?'<br>…':'')+'</p></details>';
+    html+='</section>';
     out.innerHTML=html;
   }catch(e){out.innerHTML='<div class="msg bad">Không đọc được file ('+esc(e.message||e)+'). Chỉ hỗ trợ .xlsx/.xlsm; file .xls cũ hãy lưu lại thành .xlsx.</div>'}
+}
+
+/* ---------- bảng hiển thị trên trang ---------- */
+const so=(v,c)=>'<td class="n '+(v?(c||''):'z')+'">'+(v?num(v):'–')+'</td>';
+const tyLe=v=>'<td class="n rate">'+phan(v)+(v==null?'':'<i><u style="width:'+(v*100).toFixed(1)+'%"></u></i>')+'</td>';
+const kpi=l=>'<div class="kpi">'+l.map(([t,v,c])=>'<div><span>'+t+'</span><b class="'+(c||'')+'">'+v+'</b></div>').join('')+'</div>';
+const vi=(a,b)=>/^Chưa/.test(a)-/^Chưa/.test(b)||a.localeCompare(b,'vi');
+function bang105(R,coMaTo){
+  const cbs=Object.keys(R).sort(vi),T={n:0,tt:0,tp:0,con:0,conBQL:0,het:0};
+  cbs.forEach(c=>{for(const k in T)T[k]+=R[c][k]});
+  const dong=(ten,g,cl)=>'<tr class="'+(cl||'')+'"><td>'+esc(ten)+'</td>'+so(g.n)+so(g.tt)+so(g.tp)+(coMaTo?so(g.con,'c-new')+so(g.con-g.conBQL,'st')+so(g.het):'')+'</tr>';
+  return kpi([['TK 105 chưa đóng',num(T.n)],['Tổ trưởng',num(T.tt)],['Có thể là tổ phó',num(T.tp)],...(coMaTo?[['Chưa cho ra khỏi tổ',num(T.con),T.con?'c-new':'']]:[])])
+    +'<h3>Theo cán bộ</h3><div class="scroll"><table><tr><th>Cán bộ</th><th class="n">TK 105</th><th class="n">Tổ trưởng</th><th class="n">Có thể là tổ phó</th>'
+    +(coMaTo?'<th class="n">Chưa cho ra khỏi tổ</th><th class="n">Trong đó tổ viên</th><th class="n">Tổ không còn hoạt động</th>':'')+'</tr>'
+    +cbs.map(c=>dong(c,R[c])).join('')+dong('Tổng',T,'tot')+'</table></div>'
+    +'<p class="small">Tổ trưởng: trùng mã khách hàng với danh sách tổ còn hoạt động. Có thể là tổ phó: trùng tên không dấu với tổ phó trong cùng xã, cần kiểm tra lại vì có thể trùng tên người khác.'
+    +(coMaTo?' Chưa cho ra khỏi tổ: không còn món vay nhưng vẫn gắn mã tổ đang hoạt động.':' File không có cột Mã tổ nên chưa biết ai chưa cho ra khỏi tổ.')+'</p>';
+}
+function bangSaiSot(P){
+  const t=P.T,h=(a,b)=>'<th class="n'+(b||'')+'">'+a+'</th>';
+  let x=kpi([['Đầu tháng',num(t.dau)],['Đã khắc phục',num(t.fx),'c-ok'],['Còn tồn',num(t.con)],['Mới phát sinh',num(t.moi),t.moi?'c-new':''],['Hiện tại',num(t.hn)],['Tỷ lệ khắc phục',phan(t.dau?t.fx/t.dau:null),'c-ok']]);
+  const dong=(d,cl)=>so(d.dau)+so(d.fx,'c-ok')+so(d.con)+so(d.moi,'c-new')+so(d.hn,'st')+tyLe(d.dau?d.fx/d.dau:null);
+  const dau=h('Đầu tháng')+h('Đã khắc phục')+h('Còn tồn')+h('Mới')+h('Hiện tại')+h('Tỷ lệ khắc phục');
+  x+='<h3>Theo cán bộ</h3><div class="scroll"><table><tr><th>Cán bộ</th>'+dau+'</tr>'+P.cbs.map(c=>'<tr><td>'+esc(c)+'</td>'+dong(P.cb[c])+'</tr>').join('')+'<tr class="tot"><td>Toàn đơn vị</td>'+dong(t)+'</tr></table></div>';
+  x+='<h3>Theo mã lỗi</h3><div class="scroll"><table><tr><th>Mã</th><th style="min-width:220px">Nội dung</th>'+dau+P.cbs.map(c=>h(esc(c),' g')).join('')+'</tr>'
+    +P.list.map(r=>'<tr><td><b>'+esc(r.k)+'</b></td><td>'+esc(r.ten)+'</td>'+dong(r)+P.cbs.map(c=>{const d=r.cb[c];return '<td class="n g '+(d.hn?'':'z')+'">'+(d.hn?num(d.hn):'–')+(d.moi?' <span class="c-new">(+'+num(d.moi)+')</span>':'')+'</td>'}).join('')+'</tr>').join('')
+    +'<tr class="tot"><td>Tổng</td><td></td>'+dong(t)+P.cbs.map(c=>'<td class="n g">'+num(P.cb[c].hn)+(P.cb[c].moi?' <span class="c-new">(+'+num(P.cb[c].moi)+')</span>':'')+'</td>').join('')+'</tr></table></div>'
+    +'<p class="small">Đầu tháng = Đã khắc phục + Còn tồn. Hiện tại = Còn tồn + Mới. Cột từng cán bộ là số lỗi hiện tại, trong ngoặc là số mới phát sinh.</p>';
+  return x;
+}
+/* Gom số liệu một lần, dùng chung cho trang và sheet PHAN_TICH để hai nơi luôn khớp nhau */
+function tongHop(stats,tenCT){
+  const cbSet=new Set();for(const x of Object.values(stats))for(const m of [x.nowBy||{},x.moiBy,x.fixedBy])Object.keys(m).forEach(c=>cbSet.add(c));
+  const cbs=[...cbSet].sort(vi),zero=()=>({dau:0,fx:0,con:0,moi:0,hn:0}),T=zero(),cb={};cbs.forEach(c=>cb[c]=zero());
+  const cong=(a,d)=>{for(const k in d)a[k]+=d[k]};
+  const list=Object.keys(stats).sort().map(k=>{const x=stats[k],r={k,ten:TEN_FB[k]||tenCT[k]||x.tieuDe||'',co:!!x.nay,dau:x.dau,fx:x.fixed.length,con:x.con,moi:x.moi,hn:x.con+x.moi,cb:{}};
+    cbs.forEach(c=>{const fx=x.fixedBy[c]||0,moi=x.moiBy[c]||0,hn=(x.nowBy||{})[c]||0;r.cb[c]={dau:fx+hn-moi,fx,con:hn-moi,moi,hn};cong(cb[c],r.cb[c])});
+    cong(T,{dau:r.dau,fx:r.fx,con:r.con,moi:r.moi,hn:r.hn});return r});
+  return {cbs,cb,T,list};
 }
 
 /* ---------- Cảnh báo sai sót (giám sát từ xa): so với đầu tháng ---------- */
@@ -391,9 +474,17 @@ function addColSheet(doc,rows,hdrRow,header,valFn,width){
 }
 function drawBase(){
   const b=getBase();
-  if(!b){$('#baseInfo').textContent='chưa có';return}
+  if(!b){$('#baseInfo').textContent='Chưa có, hãy nạp file đầu tháng';return}
   const n=Object.values(b.sheets).reduce((a,x)=>a+x.length,0);
-  $('#baseInfo').textContent=b.file+' ('+n+' dòng)';
+  $('#baseInfo').textContent=b.file+' · '+num(n)+' dòng';
+  // mốc kiểu cũ trên kho chung còn tên khách hàng: cho người có quyền sửa gỡ bỏ bằng một nút
+  if(SRV&&b.v!==2&&SRV.canEdit){
+    $('#outBase').innerHTML='<div class="msg warn"><b>Mốc trên kho dùng chung còn chứa mã và tên khách hàng.</b> Bấm nút dưới để mã hóa mã và gỡ tên; số liệu so sánh giữ nguyên.<br><button class="btn" id="btnAn" style="margin-top:8px">Gỡ tên khách hàng khỏi kho chung</button></div>';
+    $('#dBase').open=true;
+    $('#btnAn').onclick=async()=>{const old=MOC;
+      const ok=await setBase(old)&&await srvPut('moc',MOC);      // ghi 2 lần để bản dự phòng (moc_prev) trên kho cũng không còn tên
+      $('#outBase').innerHTML=ok?'<div class="msg ok">Đã gỡ tên khách hàng khỏi kho dùng chung.</div>':'<div class="msg bad">Không ghi được lên kho, thử lại sau.</div>'};
+  }
 }
 async function luuMoc(file,box){
   if(box.id==='outBase'){const d=$('#dBase');if(d)d.open=true}
@@ -412,23 +503,8 @@ async function luuMoc(file,box){
 const fixBy=(list,ixc)=>{const m={};for(const it of list){const cb=it[2]===undefined?'Chưa rõ (hãy nạp lại mốc)':(ixc.cb.get(xaKey(it[2]))||'Chưa khai báo xã');m[cb]=(m[cb]||0)+1}return m};
 const cbTxt=(m,dv)=>{const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([k,v])=>k+' '+v+' '+dv).join(' · '):'Không có'};
 /* ---------- sheet PHAN_TICH: bảng phân tích tổng thể ---------- */
-const GOI_Y={
- K01:'Rà soát tổ không còn dư nợ/dư tiết kiệm, lập hồ sơ đóng tổ theo quy định; tổ chưa đóng được thì ghi rõ lý do.',
- K04:'Yêu cầu khách hàng cập nhật CCCD mới trước khi giải ngân/gửi/rút; bổ sung bước kiểm tra hạn CCCD khi lập hồ sơ.',
- K05:'Đối chiếu số CCCD với năm sinh, giới tính trên hồ sơ gốc rồi sửa trên Intellect; ưu tiên khách hàng có dư nợ.',
- K07:'Đóng TK 104 của tổ trưởng cũ hoặc chuyển sang tổ trưởng mới ngay khi kiện toàn tổ.',
- K08:'Kiểm tra các TK 105 trùng của cùng khách hàng, giữ một TK đúng tổ và đóng TK còn lại.',
- K09:'Mở TK 105 hoặc gán mã tổ cho khách hàng vay vốn; rà từ lúc lập hồ sơ vay.',
- K14:'Rà đối tượng cán bộ, công chức, viên chức vay NOXH: xác định lại chương trình vay, thu hồi hoặc chuyển đổi phần dư nợ sai đối tượng.',
- K17:'Họp tổ/đi xã thu thập thông tin người ủy quyền (họ tên, CCCD, quan hệ) và nhập bổ sung; làm theo xã, mỗi phiên giao dịch một lượt.',
- K17B:'Ưu tiên khách hàng giải ngân từ 01/01/2026: bổ sung thông tin người ủy quyền ngay trong phiên giao dịch gần nhất.',
- K18:'Kiểm tra một người ủy quyền cho nhiều hộ vay; xác minh thực tế, điều chỉnh người ủy quyền cho phù hợp.',
- K20:'Thu thập số điện thoại khách hàng tại phiên giao dịch và cuộc họp tổ; nhập hệ thống ngay sau khi thu.',
- K21:'Đối chiếu số điện thoại trùng giữa các khách hàng, sửa lại số đúng của từng người.'
-};
-const TEN_FB={K01:'Tổ không có dư nợ hoặc dư tiết kiệm cần đóng tổ',K04:'KH hết hạn CCCD tại thời điểm có phát sinh giao dịch',K05:'KH sai định dạng CCCD; sai logic so với năm sinh/giới tính',K07:'Không còn làm tổ trưởng nhưng TK 104 chưa đóng',K08:'KH có nhiều tài khoản tiền gửi tổ viên 105',K09:'KH vay vốn nhưng không có TK 105 hoặc chưa gán mã tổ',K14:'KH thuộc đối tượng cán bộ, công chức… vay NOXH nhưng có dư nợ GQVL/HCN/HMTN',K17:'Đăng ký thiếu thông tin người ủy quyền',K17B:'Đăng ký thiếu thông tin người ủy quyền (GN từ 01/01/26)',K18:'Một người là người ủy quyền của nhiều hộ vay',K20:'Khách hàng cần thu thập số điện thoại',K21:'Khách hàng trùng số điện thoại'};
-const DV_LBL=k=>({K01:'tổ',K20:'tổ',K07:'TK',K04:'món',K09:'món',K14:'món'}[k]||'KH');
-async function buildPhanTich(book,stats,tenCT,base,donVi,fileName){
+const TEN_FB={K06:'CCCD người ủy quyền sai định dạng',K15:'Khách hàng vừa ủy quyền vừa vay vốn (trùng tên, trùng CCCD)',K16A:'Người ủy quyền và người được ủy quyền cùng vay vốn',K16B:'Người ủy quyền và người được ủy quyền cùng vay vốn (GQVL, SXKD)',K19:'Địa chỉ khách hàng khác địa chỉ tổ trưởng',K01:'Tổ không có dư nợ hoặc dư tiết kiệm cần đóng tổ',K04:'KH hết hạn CCCD tại thời điểm có phát sinh giao dịch',K05:'KH sai định dạng CCCD; sai logic so với năm sinh/giới tính',K07:'Không còn làm tổ trưởng nhưng TK 104 chưa đóng',K08:'KH có nhiều tài khoản tiền gửi tổ viên 105',K09:'KH vay vốn nhưng không có TK 105 hoặc chưa gán mã tổ',K14:'KH thuộc đối tượng cán bộ, công chức… vay NOXH nhưng có dư nợ GQVL/HCN/HMTN',K17:'Đăng ký thiếu thông tin người ủy quyền',K17B:'Đăng ký thiếu thông tin người ủy quyền (GN từ 01/01/26)',K18:'Một người là người ủy quyền của nhiều hộ vay',K20:'Khách hàng cần thu thập số điện thoại',K21:'Khách hàng trùng số điện thoại'};
+async function buildPhanTich(book,P,base,fileName){
   const sf=book.zip.file('xl/styles.xml'),wf=book.zip.file('xl/workbook.xml'),rf=book.zip.file('xl/_rels/workbook.xml.rels'),cf=book.zip.file('[Content_Types].xml');
   if(!sf||!wf||!rf||!cf)return false;
   const sd=parse(await sf.async('string'));
@@ -436,110 +512,59 @@ async function buildPhanTich(book,stats,tenCT,base,donVi,fileName){
   const fonts=g('fonts'),fills=g('fills'),borders=g('borders'),cx=g('cellXfs');
   if(!fonts||!fills||!borders||!cx)return false;
   let nf=g('numFmts');if(!nf){nf=sd.createElementNS(NS,'numFmts');sd.documentElement.insertBefore(nf,sd.documentElement.firstChild)}
-  const nfe=sd.createElementNS(NS,'numFmt');nfe.setAttribute('numFmtId','199');nfe.setAttribute('formatCode','0.0%');nf.appendChild(nfe);nf.setAttribute('count',nf.children.length);
+  for(const [id,code] of [['199','0.0%'],['198','#,##0;-#,##0;"–"']]){const e=sd.createElementNS(NS,'numFmt');e.setAttribute('numFmtId',id);e.setAttribute('formatCode',code);nf.appendChild(e)}nf.setAttribute('count',nf.children.length);
   const add=(par,xml)=>{const t=parse('<r xmlns="'+NS+'">'+xml+'</r>').documentElement.firstElementChild;par.appendChild(sd.importNode(t,true));par.setAttribute('count',par.children.length);return par.children.length-1};
-  const F={n:add(fonts,'<font><sz val="11"/><name val="Calibri"/></font>'),
-    b:add(fonts,'<font><b/><sz val="11"/><name val="Calibri"/></font>'),
-    t:add(fonts,'<font><b/><sz val="16"/><color rgb="FF1F4E78"/><name val="Calibri"/></font>'),
-    h:add(fonts,'<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>'),
-    s:add(fonts,'<font><b/><sz val="12"/><color rgb="FF1F4E78"/><name val="Calibri"/></font>'),
-    l:add(fonts,'<font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font>'),
-    i:add(fonts,'<font><i/><sz val="10"/><color rgb="FF595959"/><name val="Calibri"/></font>')};
-  const solid=c=>add(fills,'<fill><patternFill patternType="solid"><fgColor rgb="'+c+'"/><bgColor indexed="64"/></patternFill></fill>');
-  const L={h:solid('FF1F4E78'),tot:solid('FFD9E1F2'),red:solid('FFF8CBAD'),yel:solid('FFFFE699'),grn:solid('FFC6E0B4'),warm:solid('FFFCE4D6')};
-  const B=add(borders,'<border><left style="thin"><color rgb="FF999999"/></left><right style="thin"><color rgb="FF999999"/></right><top style="thin"><color rgb="FF999999"/></top><bottom style="thin"><color rgb="FF999999"/></bottom><diagonal/></border>');
-  const xf=(font,fill,bd,fmt,al)=>add(cx,'<xf numFmtId="'+(fmt||0)+'" fontId="'+font+'" fillId="'+(fill||0)+'" borderId="'+(bd?B:0)+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment '+al+'/></xf>');
-  const S={title:xf(F.t,0,0,0,'vertical="center"'),sub:xf(F.i,0,0,0,'vertical="top"'),sec:xf(F.s,0,0,0,'vertical="center"'),
-    th:xf(F.h,L.h,1,0,'horizontal="center" vertical="center" wrapText="1"'),
-    tx:xf(F.n,0,1,0,'vertical="top" wrapText="1"'),txb:xf(F.b,0,1,0,'vertical="top" wrapText="1"'),
-    nu:xf(F.n,0,1,1,'horizontal="center" vertical="top"'),pc:xf(F.n,0,1,199,'horizontal="center" vertical="top"'),
-    lk:xf(F.l,0,1,0,'vertical="top"'),
-    tot:xf(F.b,L.tot,1,0,'vertical="center" wrapText="1"'),totn:xf(F.b,L.tot,1,1,'horizontal="center" vertical="center"'),totp:xf(F.b,L.tot,1,199,'horizontal="center" vertical="center"'),
-    hot:xf(F.b,L.warm,1,1,'horizontal="center" vertical="top"'),
-    cao:xf(F.b,L.red,1,0,'horizontal="center" vertical="top"'),tb:xf(F.b,L.yel,1,0,'horizontal="center" vertical="top"'),thap:xf(F.b,L.grn,1,0,'horizontal="center" vertical="top"')};
+  const f=(o)=>add(fonts,'<font>'+(o.b?'<b/>':'')+(o.i?'<i/>':'')+(o.u?'<u/>':'')+'<sz val="'+(o.z||11)+'"/><color rgb="FF'+(o.c||'1F2937')+'"/><name val="Calibri"/></font>');
+  const F={n:f({}),b:f({b:1}),t:f({b:1,z:16,c:'1F4E78'}),h:f({b:1,c:'FFFFFF'}),s:f({b:1,z:12,c:'1F4E78'}),l:f({b:1,u:1,c:'0563C1'}),i:f({i:1,z:10,c:'595959'}),ok:f({c:'0A7A3D'}),moi:f({b:1,c:'B45309'})};
+  const solid=c=>add(fills,'<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>');
+  const L={h:solid('1F4E78'),h2:solid('2F6B9A'),tot:solid('E3EAF2'),moi:solid('FFF1D6')};
+  const vien=(l)=>add(borders,'<border><left'+(l?' style="thin"><color rgb="FF7F96AD"/></left>':'/>')+'<right/><top/><bottom style="hair"><color rgb="FF9AA7B4"/></bottom><diagonal/></border>');
+  const B=vien(0),BL=vien(1);
+  const xf=(font,fill,bd,fmt,al)=>add(cx,'<xf numFmtId="'+(fmt||0)+'" fontId="'+font+'" fillId="'+(fill||0)+'" borderId="'+(bd||0)+'" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment vertical="center" '+al+'/></xf>');
+  const R='horizontal="right" indent="1"',C='horizontal="center" wrapText="1"',W='wrapText="1"';
+  const S={title:xf(F.t,0,0,0,''),sub:xf(F.i,0,0,0,''),sum:xf(F.b,0,0,0,''),sec:xf(F.s,0,0,0,''),th:xf(F.h,L.h,0,0,C),thl:xf(F.h,L.h,0,0,W),th2:xf(F.h,L.h2,BL,0,C),th3:xf(F.h,L.h2,0,0,C),
+    tx:xf(F.n,0,B,0,W),txb:xf(F.b,0,B,0,W),lk:xf(F.l,0,B,0,''),totx:xf(F.b,L.tot,B,0,'')};
+  // kiểu số theo cột: thường / đã khắc phục / hiện tại (đậm) / mới (nền vàng), có hoặc không vạch trái ngăn cán bộ
+  const so={};for(const l of [0,1]){const b=l?BL:B;so[l]={n:xf(F.n,0,b,198,R),fx:xf(F.ok,0,b,198,R),hn:xf(F.b,0,b,198,R),moi:xf(F.moi,L.moi,b,198,R),tot:xf(F.b,L.tot,b,198,R)}}
+  const pc=xf(F.n,0,B,199,R),pcT=xf(F.b,L.tot,B,199,R);
   const esc2=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
-  const rows=[],merges=[],links=[];const R=()=>rows.length+1;
+  const rows=[],merges=[],links=[],bars=[];const now=()=>rows.length;
   const put=(arr,h)=>{rows.push({c:arr,h})};
-  const codes=Object.keys(stats).sort();
-  const list=codes.map(k=>{const s=stats[k];return {k,s,hn:s.con+s.moi,kp:s.dau?s.fixed.length/s.dau:null,nowBy:s.nowBy||{}}});
-  const T={dau:0,fx:0,con:0,moi:0,hn:0};list.forEach(x=>{T.dau+=x.s.dau;T.fx+=x.s.fixed.length;T.con+=x.s.con;T.moi+=x.s.moi;T.hn+=x.hn});
-  // danh sách cán bộ
-  const cbSet=new Set();list.forEach(x=>{Object.keys(x.nowBy).forEach(c=>cbSet.add(c));Object.keys(x.s.moiBy).forEach(c=>cbSet.add(c));Object.keys(x.s.fixedBy).forEach(c=>cbSet.add(c))});
-  const cbs=[...cbSet].sort((a,b)=>{const ta=list.reduce((n,x)=>n+(x.nowBy[a]||0),0),tb=list.reduce((n,x)=>n+(x.nowBy[b]||0),0);return tb-ta||a.localeCompare(b)});
-  const cbTon=cb=>list.reduce((n,x)=>n+(x.nowBy[cb]||0),0),cbMoi=cb=>list.reduce((n,x)=>n+(x.s.moiBy[cb]||0),0),cbFx=cb=>list.reduce((n,x)=>n+(x.s.fixedBy[cb]||0),0);
-  const pct=(a,b)=>b?a/b:null;
-  const NC=Math.max(12,cbs.length+3);
-  put([{v:'PHÂN TÍCH TỔNG THỂ CẢNH BÁO SAI SÓT',s:S.title}],28);merges.push('A1:L1');
-  put([{v:'File phân tích: '+fileName+' · So với mốc đầu tháng: '+(base.file||'')+(base.ngay?' (ngày '+base.ngay+')':'')+' · Bấm vào mã lỗi (cột A) để nhảy sang sheet chi tiết.',s:S.sub}],18);merges.push('A2:L2');
+  const {T,cbs,cb,list}=P;const tl=d=>d.dau?d.fx/d.dau:null;
+  const cot=(d,tot)=>[{v:d.dau,s:tot?so[0].tot:so[0].n},{v:d.fx,s:tot?so[0].tot:so[0].fx},{v:d.con,s:tot?so[0].tot:so[0].n},{v:d.moi,s:tot?so[0].tot:d.moi?so[0].moi:so[0].n},{v:d.hn,s:tot?so[0].tot:so[0].hn},{v:tl(d),s:tot?pcT:pc}];
+  const dau=['Đầu tháng','Đã khắc phục','Còn tồn','Mới phát sinh','Hiện tại','Tỷ lệ khắc phục'];
+  put([{v:'TỔNG HỢP CẢNH BÁO SAI SÓT',s:S.title}],28);
+  put([{v:'File '+fileName+' · so với mốc đầu tháng '+(base.file||''),s:S.sub}],16);
+  put([{v:'Đầu tháng '+num(T.dau)+' lỗi, đã khắc phục '+num(T.fx)+' ('+phan(tl(T))+'), còn tồn '+num(T.con)+', mới phát sinh '+num(T.moi)+'. Hiện tại '+num(T.hn)+' lỗi.',s:S.sum}],22);
   put([]);
-  // I
-  put([{v:'I. TỔNG HỢP THEO MÃ LỖI',s:S.sec}],22);
-  const H1=['Mã lỗi','Nội dung cảnh báo','ĐV','Đầu tháng','Đã khắc phục','Chưa khắc phục','Mới phát sinh','Hiện tại','Tỷ lệ khắc phục','Xu hướng','Cán bộ tồn nhiều nhất','Mức ưu tiên'];
-  put(H1.map(v=>({v,s:S.th})),34);
-  const prio=x=>x.hn>=T.hn*0.4?'Cao':x.s.moi>0&&x.hn>=Math.max(20,T.hn*0.1)?'Cao':(x.s.moi>0||x.hn>=Math.max(10,T.hn*0.1)?'Trung bình':(x.hn>0?'Thấp':'Đã sạch'));
+  // 1. Theo cán bộ – cùng cột C:H với bảng theo mã lỗi bên dưới
+  put([{v:'1. Theo cán bộ',s:S.sec}],22);
+  put([{v:'Cán bộ tín dụng',s:S.thl},{v:'',s:S.thl},...dau.map(v=>({v,s:S.th}))],32);merges.push('A'+now()+':B'+now());
+  const c0=now()+1;
+  for(const c of cbs){put([{v:c,s:S.txb},{v:'',s:S.txb},...cot(cb[c])],20);merges.push('A'+now()+':B'+now())}
+  if(cbs.length)bars.push('H'+c0+':H'+now());
+  put([{v:'Toàn đơn vị',s:S.totx},{v:'',s:S.totx},...cot(T,true)],20);merges.push('A'+now()+':B'+now());
+  put([]);
+  // 2. Theo mã lỗi; bên phải tách từng cán bộ
+  put([{v:'2. Theo mã lỗi và từng cán bộ',s:S.sec}],22);
+  const r1=now()+1,r2=r1+1;
+  put([{v:'Mã lỗi',s:S.thl},{v:'Nội dung cảnh báo',s:S.thl},...dau.map(v=>({v,s:S.th})),...cbs.flatMap(c=>[{v:c,s:S.th2},{v:'',s:S.th3},{v:'',s:S.th3}])],22);
+  put([...Array(2).fill({v:'',s:S.thl}),...Array(6).fill({v:'',s:S.th}),...cbs.flatMap(()=>[{v:'Đã khắc phục',s:S.th2},{v:'Còn tồn',s:S.th3},{v:'Mới',s:S.th3}])],32);
+  for(let i=0;i<8;i++)merges.push(colLet(i)+r1+':'+colLet(i)+r2);
+  cbs.forEach((c,i)=>merges.push(colLet(8+i*3)+r1+':'+colLet(10+i*3)+r1));
+  const m0=now()+1;
   for(const x of list){
-    const top=Object.entries(x.nowBy).sort((a,b)=>b[1]-a[1])[0];const p=prio(x);
-    const xu=x.s.moi>x.s.fixed.length?'▲ Tăng':(x.s.moi<x.s.fixed.length?'▼ Giảm':'● Giữ nguyên');
-    const r=R();links.push([ 'A'+r,x.k]);
-    put([{v:x.k,s:S.lk},{v:(tenCT[x.k]||TEN_FB[x.k]||''),s:S.tx},{v:DV_LBL(x.k),s:S.nu},{v:x.s.dau,s:S.nu},{v:x.s.fixed.length,s:S.nu},{v:x.s.con,s:S.nu},{v:x.s.moi,s:x.s.moi>0?S.hot:S.nu},{v:x.hn,s:S.nu},
-      {v:x.kp,s:S.pc},{v:x.hn===0&&x.s.dau>0?'✔ Đã sạch':xu,s:S.nu},{v:top?top[0]+' ('+top[1]+')':'—',s:S.tx},{v:p,s:p==='Cao'?S.cao:(p==='Trung bình'?S.tb:S.thap)}],null)}
-  put([{v:'TỔNG',s:S.tot},{v:'',s:S.tot},{v:'',s:S.tot},{v:T.dau,s:S.totn},{v:T.fx,s:S.totn},{v:T.con,s:S.totn},{v:T.moi,s:S.totn},{v:T.hn,s:S.totn},{v:pct(T.fx,T.dau),s:S.totp},{v:'',s:S.tot},{v:'',s:S.tot},{v:'',s:S.tot}],20);
-  put([{v:'Ghi chú: "Hiện tại" = Chưa khắc phục + Mới phát sinh. Đơn vị đếm là dòng lỗi (mỗi dòng ở sheet chi tiết); đơn vị KH/món/tổ/TK ở cột ĐV chỉ thể hiện bản chất của lỗi.',s:S.sub}],16);merges.push('A'+(R()-1)+':L'+(R()-1));
+    if(x.co)links.push(['A'+(now()+1),x.k]);
+    put([{v:x.k,s:x.co?S.lk:S.txb},{v:x.ten,s:S.tx},...cot(x),...cbs.flatMap(c=>{const d=x.cb[c];return [{v:d.fx,s:d.fx?so[1].fx:so[1].n},{v:d.con,s:so[0].n},{v:d.moi,s:d.moi?so[0].moi:so[0].n}]})],x.ten.length>46?32:20);
+  }
+  if(list.length)bars.push('H'+m0+':H'+now());
+  put([{v:'Tổng',s:S.totx},{v:'',s:S.totx},...cot(T,true),...cbs.flatMap(c=>[{v:cb[c].fx,s:so[1].tot},{v:cb[c].con,s:so[0].tot},{v:cb[c].moi,s:so[0].tot}])],20);
   put([]);
-  // II
-  const matrix=(title,getv,totLabel,withKP)=>{
-    put([{v:title,s:S.sec}],22);
-    put([{v:'Cán bộ tín dụng',s:S.th},...list.map(x=>({v:x.k,s:S.th})),{v:'Tổng',s:S.th},...(withKP?[{v:'Đã khắc phục',s:S.th},{v:'Tỷ lệ khắc phục',s:S.th}]:[])],30);
-    const colTot=list.map(()=>0);let all=0;
-    for(const cb of cbs){let t=0;const cells=list.map((x,i)=>{const v=getv(x,cb);t+=v;colTot[i]+=v;return {v:v||0,s:v>=(withKP?30:10)?S.hot:S.nu}});all+=t;
-      const fx=cbFx(cb),dauCb=fx+cbTon(cb)-cbMoi(cb);
-      put([{v:cb,s:S.txb},...cells,{v:t,s:S.totn},...(withKP?[{v:fx,s:S.nu},{v:pct(fx,dauCb),s:S.pc}]:[])],null)}
-    const fxAll=cbs.reduce((n,c)=>n+cbFx(c),0);
-    put([{v:totLabel,s:S.tot},...colTot.map(v=>({v,s:S.totn})),{v:all,s:S.totn},...(withKP?[{v:fxAll,s:S.totn},{v:pct(fxAll,T.dau),s:S.totp}]:[])],20);
-    put([]);
-  };
-  matrix('II.A. PHÂN LOẠI LỖI THEO CÁN BỘ – TỒN HIỆN TẠI (chưa khắc phục + mới phát sinh)',(x,cb)=>x.nowBy[cb]||0,'TỔNG',true);
-  matrix('II.B. LỖI MỚI PHÁT SINH SO VỚI ĐẦU THÁNG THEO CÁN BỘ',(x,cb)=>x.s.moiBy[cb]||0,'TỔNG',false);
-  matrix('II.C. LỖI ĐÃ KHẮC PHỤC TRONG THÁNG THEO CÁN BỘ',(x,cb)=>x.s.fixedBy[cb]||0,'TỔNG',false);
-  put([{v:'Tỷ lệ khắc phục của cán bộ = đã khắc phục / (đã khắc phục + chưa khắc phục) – tức so với số lỗi cán bộ đó có ở đầu tháng. Ô tô màu cam = số lượng lớn cần ưu tiên.',s:S.sub}],16);merges.push('A'+(R()-1)+':L'+(R()-1));
-  put([]);
-  // III
-  put([{v:'III. ĐỀ XUẤT CẢI THIỆN',s:S.sec}],22);
-  const rec=[];
-  const tong=T.hn;
-  const rate=pct(T.fx,T.dau);
-  rec.push(['Chung','Toàn đơn vị','Đầu tháng '+T.dau+' lỗi, đã khắc phục '+T.fx+(rate!=null?' ('+(rate*100).toFixed(1)+'%)':'')+', mới phát sinh '+T.moi+', còn tồn '+tong+'.',
-    T.moi>T.fx?'Lỗi mới phát sinh đang nhiều hơn lỗi khắc phục: rà lại khâu nhập liệu ban đầu (CCCD, SĐT, người ủy quyền, mã tổ) để chặn lỗi từ gốc, đồng thời mở đợt xử lý tồn.':'Duy trì nhịp khắc phục, đặt mục tiêu giảm tồn theo tuần và kiểm tra lại bằng file cảnh báo mỗi tuần.',tong?'Cao':'Thấp']);
-  const sorted=[...list].filter(x=>x.hn>0).sort((a,b)=>b.hn-a.hn);
-  if(sorted.length&&tong){const x=sorted[0],sh=x.hn/tong;
-    if(sh>=0.4)rec.push(['Chung','Tập trung lỗi',x.k+' chiếm '+(sh*100).toFixed(1)+'% tổng lỗi tồn ('+x.hn+'/'+tong+').','Xử lý ưu tiên mã '+x.k+' theo xã/tổ: giao chỉ tiêu cho từng cán bộ, theo dõi tiến độ hằng tuần; xử lý xong mã này thì tồn giảm đáng kể.','Cao'])}
-  for(const x of list){
-    const p=prio(x);if(x.hn===0)continue;
-    const top=Object.entries(x.nowBy).sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c,n])=>c+' '+n).join(', ');
-    rec.push(['Theo mã lỗi',x.k,(tenCT[x.k]||TEN_FB[x.k]||'')+' – tồn '+x.hn+' (chưa KP '+x.s.con+', mới '+x.s.moi+'); tỷ lệ KP '+(x.kp==null?'chưa có mốc':(x.kp*100).toFixed(1)+'%')+(top?'; nhiều nhất: '+top:'')+'.',
-      (GOI_Y[x.k]||'Mã chưa có hướng dẫn riêng trong công cụ: xem nội dung cảnh báo ở sheet '+x.k+' và xử lý theo hướng dẫn của Hội sở/Sở giao dịch.')+(x.s.moi>0?' Chú ý '+x.s.moi+' dòng mới phát sinh (bôi vàng ở sheet): tìm nguyên nhân phát sinh để chặn lỗi lặp lại.':''),p])}
-  for(const cb of cbs){
-    const ton=cbTon(cb),moi=cbMoi(cb),fx=cbFx(cb);if(!ton&&!moi)continue;
-    const mine=list.filter(x=>x.nowBy[cb]).sort((a,b)=>b.nowBy[cb]-a.nowBy[cb]).slice(0,3).map(x=>x.k+' ('+x.nowBy[cb]+')').join(', ');
-    const dauCb=fx+ton-moi,kp=pct(fx,dauCb);
-    const pr=ton>=tong/Math.max(cbs.length,1)*1.3||moi>0&&moi>=fx?'Cao':(moi>0?'Trung bình':'Thấp');
-    rec.push(['Theo cán bộ',cb,'Tồn '+ton+' lỗi, mới phát sinh '+moi+', đã khắc phục '+fx+(kp!=null?' ('+(kp*100).toFixed(1)+'%)':'')+'. Mã nhiều nhất: '+mine+'.',
-      (moi>fx?'Lỗi mới phát sinh vượt số khắc phục: nhắc rà soát hồ sơ khi nhập liệu và kiểm tra chéo trước khi chốt. ':'')+'Lập danh sách theo xã/tổ cho các mã trên, xử lý dứt điểm từng mã trong các phiên giao dịch tới.',pr])}
-  const chua=cbs.find(c=>/chưa khai báo/i.test(c));
-  if(chua&&cbTon(chua))rec.push(['Dữ liệu',chua,cbTon(chua)+' lỗi chưa gán được cán bộ.','Khai báo xã còn thiếu vào bảng xã → cán bộ trong công cụ để số liệu theo cán bộ đầy đủ.','Trung bình']);
-  put(['Nhóm','Đối tượng','Nhận định số liệu','Đề xuất cải thiện','Ưu tiên'].map(v=>({v,s:S.th})),26);
-  const rs0=R();
-  for(const r of rec){const rr=R();merges.push('D'+rr+':K'+rr);merges.push('C'+rr+':C'+rr);
-    const len=Math.max(r[3].length/95,r[2].length/48);
-    put([{v:r[0],s:S.tx},{v:r[1],s:S.txb},{v:r[2],s:S.tx},{v:r[3],s:S.tx},...Array(8).fill({v:'',s:S.tx}).map((c,i)=>i===7?{v:r[4],s:r[4]==='Cao'?S.cao:(r[4]==='Trung bình'?S.tb:S.thap)}:c)],Math.max(32,Math.ceil(len)*15+4))}
-  // bỏ merge giả C:C
-  const mg=merges.filter(m=>!/^C(\d+):C\1$/.test(m));
-  put([]);
-  put([{v:'Căn cứ: so sánh file ngày hiện tại với mốc đầu tháng, dòng lỗi gắn cán bộ theo xã. Đề xuất do công cụ lập theo quy tắc từ số liệu – cần người phụ trách xem xét trước khi áp dụng.',s:S.sub}],16);mg.push('A'+(R()-1)+':L'+(R()-1));
+  put([{v:'Đầu tháng = Đã khắc phục + Còn tồn. Hiện tại = Còn tồn + Mới phát sinh. Tỷ lệ khắc phục = Đã khắc phục / Đầu tháng. Bấm mã lỗi để sang sheet chi tiết.',s:S.sub}],16);
   // dựng XML
-  const wCols=[24,40,10,11,12,12,11,10,12,13,30,12];
+  const wCols=[9,46,11,12,11,11,11,13];
   const maxC=Math.max(...rows.map(r=>r.c.length),12);
-  const colsX=Array.from({length:maxC},(_,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(wCols[i]||(i<=12?14:13))+'" customWidth="1"/>').join('');
+  const colsX=Array.from({length:maxC},(_,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+(wCols[i]||10)+'" customWidth="1"/>').join('');
   let sdx='';rows.forEach((r,i)=>{const n=i+1;sdx+='<row r="'+n+'"'+(r.h?' ht="'+r.h+'" customHeight="1"':'')+'>';
     r.c.forEach((c,j)=>{const ref=colLet(j)+n;const st=' s="'+c.s+'"';
       if(typeof c.v==='number')sdx+='<c r="'+ref+'"'+st+'><v>'+c.v+'</v></c>';
@@ -548,7 +573,7 @@ async function buildPhanTich(book,stats,tenCT,base,donVi,fileName){
       else sdx+='<c r="'+ref+'"'+st+' t="inlineStr"><is><t xml:space="preserve">'+esc2(c.v)+'</t></is></c>'});
     sdx+='</row>'});
   const hl=links.map(([ref,k])=>'<hyperlink ref="'+ref+'" location="\''+k+'\'!A1" display="'+k+'"/>').join('');
-  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="'+NS+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF1F4E78"/></sheetPr><dimension ref="A1:'+colLet(maxC-1)+rows.length+'"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+colsX+'</cols><sheetData>'+sdx+'</sheetData>'+(mg.length?'<mergeCells count="'+mg.length+'">'+mg.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+(hl?'<hyperlinks>'+hl+'</hyperlinks>':'')+'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>';
+  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="'+NS+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF1F4E78"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+colLet(maxC-1)+rows.length+'"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="2" topLeftCell="C1" activePane="topRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+colsX+'</cols><sheetData>'+sdx+'</sheetData>'+(merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+bars.map((q,i)=>'<conditionalFormatting sqref="'+q+'"><cfRule type="dataBar" priority="'+(i+1)+'"><dataBar><cfvo type="num" val="0"/><cfvo type="num" val="1"/><color rgb="FFA9D8B8"/></dataBar></cfRule></conditionalFormatting>').join('')+(hl?'<hyperlinks>'+hl+'</hyperlinks>':'')+'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>';
   // đăng ký sheet
   let nn=1;while(book.zip.file('xl/worksheets/sheet'+nn+'.xml'))nn++;
   const path='xl/worksheets/sheet'+nn+'.xml';book.zip.file(path,xml);
@@ -582,26 +607,30 @@ async function xuLySaiSot(file,book,out){
   const tenCT={};let thSheet=book.list.find(s=>s.name.trim().toUpperCase()==='TH');
   let thRows=null;if(thSheet)thRows=readRows(thSheet.doc,book.ss);
   if(thRows)for(const r of thRows){const a=(r.cells[0]||{}).text,b=(r.cells[1]||{}).text;if(a&&/^K\d{2}[A-Z]?$/i.test(a.trim()))tenCT[a.trim().toUpperCase()]=b||''}
+  const lc=ld('tc_base',null),ten=new Map();   // tên KH chỉ lấy từ bản mốc trên máy này
+  if(base.v===2&&lc&&lc.file===base.file&&lc.saved===base.saved)for(const l of Object.values(lc.sheets))for(const it of l)ten.set(await bam(it[0]),[it[0].split('|')[0],it[1]]);
   const stats={};const seen=new Set();const ixc=buildIdx();let cbOk=0,cbBad=0;const skipped=[];const Y=await makeYellow(book);
   for(const s of book.list){
     if(!isK(s))continue;const ex=extractK(s,book.ss);if(!ex){skipped.push(String(s.name).trim().toUpperCase());continue}seen.add(ex.name);
+    if(base.v===2)await Promise.all(ex.data.map(async d=>{d.key=await bam(d.key)}));
+    const byRow=new Map(ex.data.map(d=>[d.r,d]));
     const bl=base.sheets[ex.name]||[];const bset=new Map(bl);const cset=new Set(ex.data.map(d=>d.key));
     let con=0,moi=0;const moiRows=[];
     const cbRow=new Map(),moiBy={};
     addColSheet(s.doc,ex.rows,ex.hr,'Cán bộ tín dụng phụ trách',r=>{
-      const d=ex.data.find(x=>x.r===r);if(!d)return null;
+      const d=byRow.get(r);if(!d)return null;
       const cb=ixc.cb.get(xaKey(d.xa));if(cb)cbOk++;else cbBad++;cbRow.set(r,cb||'Chưa khai báo xã');return cb||'Chưa khai báo xã'},30);
     addColSheet(s.doc,ex.rows,ex.hr,'So với đầu tháng',r=>{
-      const d=ex.data.find(x=>x.r===r);if(!d)return null;
+      const d=byRow.get(r);if(!d)return null;
       if(bset.has(d.key)){con++;return 'Chưa khắc phục'}moi++;moiRows.push(r.el);const cbn=cbRow.get(r)||'Chưa khai báo xã';moiBy[cbn]=(moiBy[cbn]||0)+1;return 'Mới phát sinh'},24);
     if(Y)moiRows.forEach(el=>Y.row(el));
     const fixed=bl.filter(([k])=>!cset.has(k));
     const nowBy={};for(const v of cbRow.values())nowBy[v]=(nowBy[v]||0)+1;
-    stats[ex.name]={dau:bl.length,con,moi,fixed,nay:ex.data.length,moiBy,nowBy,fixedBy:fixBy(fixed,ixc)};
+    stats[ex.name]={dau:bl.length,con,moi,fixed,nay:ex.data.length,tieuDe:tieuDe(ex.rows,ex.hr),moiBy,nowBy,fixedBy:fixBy(fixed,ixc)};
     book.zip.file(s.path,new XMLSerializer().serializeToString(s.doc));
   }
   // sheet có ở đầu tháng nhưng không còn trong file hiện tại: khắc phục hết
-  for(const [k,bl] of Object.entries(base.sheets)){if(!seen.has(k)&&bl.length)stats[k]={dau:bl.length,con:0,moi:0,fixed:bl,nay:0,moiBy:{},fixedBy:fixBy(bl,ixc)}}
+  for(const [k,bl] of Object.entries(base.sheets)){if(!seen.has(k)&&bl.length)stats[k]={dau:bl.length,con:0,moi:0,fixed:bl,nay:0,moiBy:{},nowBy:{},fixedBy:fixBy(bl,ixc)}}
   // sheet TH: ghi chú theo từng mã cảnh báo
   if(thSheet&&thRows){
     let hr=null;for(const r of thRows.slice(0,10)){if(Object.values(r.cells).some(c=>norm(c.text)==='MACT')){hr=r;break}}
@@ -634,23 +663,21 @@ async function xuLySaiSot(file,book,out){
       book.zip.file(thSheet.path,new XMLSerializer().serializeToString(thSheet.doc))}
   }
   if(Y)Y.save();
-  let ptOk=false;try{ptOk=await buildPhanTich(book,stats,tenCT,base,null,file.name)}catch(e){console.error('PHAN_TICH',e)}
+  const P=tongHop(stats,tenCT);let ptOk=false;try{ptOk=await buildPhanTich(book,P,base,file.name)}catch(e){console.error('PHAN_TICH',e)}
   const blob=await book.zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
   const title=thRows?tieuDe(thRows,{num:99}):'';
-  const name=(tenFile(title)||file.name.replace(/\.(xlsx|xlsm)$/i,''))+'_'+ngayTao(file)+'.xlsx';
+  const name=(tenFile(title)||file.name.replace(/\.(xlsx|xlsm)$/i,''))+duoi(file);
   const url=URL.createObjectURL(blob);
-  const keys=Object.keys(stats).sort();let T={dau:0,fx:0,con:0,moi:0};
-  let tb='<div class="scroll"><table><tr><th>Mã</th><th>Nội dung</th><th>Đầu tháng</th><th>Đã khắc phục</th><th>Chưa khắc phục</th><th>Mới phát sinh</th><th>Đã khắc phục theo cán bộ</th><th>Mới phát sinh theo cán bộ</th></tr>';
-  for(const k of keys){const s=stats[k];T.dau+=s.dau;T.fx+=s.fixed.length;T.con+=s.con;T.moi+=s.moi;
-    tb+='<tr><td>'+esc(k)+'</td><td>'+esc((tenCT[k]||'').slice(0,70))+'</td><td>'+s.dau+'</td><td>'+s.fixed.length+'</td><td>'+s.con+'</td><td>'+s.moi+'</td><td>'+esc(cbTxt(s.fixedBy,'dòng'))+'</td><td>'+esc(cbTxt(s.moiBy,'dòng'))+'</td></tr>'}
-  tb+='<tr><th colspan="2">Tổng</th><th>'+T.dau+'</th><th>'+T.fx+'</th><th>'+T.con+'</th><th>'+T.moi+'</th><th></th><th></th></tr></table></div>';
   let ds='';
-  for(const k of keys){const f=stats[k].fixed;if(!f.length)continue;
-    ds+='<details><summary>'+esc(k)+': '+f.length+' đã khắc phục</summary><p class="small">'+f.slice(0,200).map(([key,nm])=>esc(key.split('|')[0]+(nm?' – '+nm:''))).join('<br>')+(f.length>200?'<br>…':'')+'</p></details>'}
-  out.innerHTML='<div class="msg ok">So với mốc đầu tháng ('+esc(base.file)+'): đã khắc phục '+T.fx+', chưa khắc phục '+T.con+', mới phát sinh '+T.moi+'. Mỗi sheet có thêm cột "Cán bộ tín dụng phụ trách" ('+cbOk+' dòng điền được'+(cbBad?', '+cbBad+' dòng chưa xác định được xã':'')+') và cột "So với đầu tháng".</div>'
-   +(skipped.length?'<div class="msg warn"><b>Chưa phân tích được sheet: '+esc(skipped.join(', '))+'</b>. Không tìm thấy cột mã khách hàng/mã tổ hoặc dòng tiêu đề, nên các sheet này giữ nguyên, không có cột cán bộ và không có trong sheet TH. Hãy báo để bổ sung tên cột.</div>':'')
-+'<p><a class="btn pri" style="display:inline-block;text-decoration:none;line-height:30px" href="'+url+'" download="'+esc(name)+'">Tải file đã thêm cột</a></p>'+tb+ds
-   +'<p class="small">Một dòng được coi là "chưa khắc phục" khi cùng mã khách hàng (và cùng số khế ước/số tài khoản với các mẫu K04, K08, K14, K18, K21) còn xuất hiện trong file mốc.</p>';
+  for(const k of Object.keys(stats).sort()){const f=stats[k].fixed;if(!f.length)continue;
+    const l=f.map(it=>base.v===2?ten.get(it[0]):[it[0].split('|')[0],it[1]]).filter(Boolean);
+    ds+='<details class="more"><summary>'+esc(k)+': '+num(f.length)+' lỗi đã khắc phục</summary><p class="small">'+(l.length?l.slice(0,200).map(([m,nm])=>esc(m+(nm?' – '+nm:''))).join('<br>')+(l.length>200?'<br>…':''):'Danh sách mã và tên khách hàng chỉ xem được trên máy đã nạp mốc đầu tháng.')+'</p></details>'}
+  out.innerHTML='<section class="card pad" style="margin-top:16px"><div class="top"><p><b>'+esc(file.name)+'</b><br><span class="small">So với mốc '+esc(base.file)+(cbBad?' · '+num(cbBad)+' dòng chưa xác định được xã':'')+'</span></p>'
+   +'<a class="btn pri" href="'+url+'" download="'+esc(name)+'">Tải file kết quả</a></div>'
+   +(ptOk?'':'<div class="msg warn">Chưa tạo được sheet PHAN_TICH trong file tải về. Các cột cán bộ và so với đầu tháng vẫn đủ.</div>')
+   +(skipped.length?'<div class="msg warn"><b>Chưa phân tích được sheet '+esc(skipped.join(', '))+'</b> vì không thấy cột mã khách hàng hoặc mã tổ. Các sheet này giữ nguyên trong file.</div>':'')
+   +bangSaiSot(P)+(ds?'<h3>Danh sách đã khắc phục</h3>'+ds:'')
+   +'<p class="small">Lỗi được coi là còn tồn khi cùng mã khách hàng (K04, K08, K14, K18, K21 xét thêm số khế ước, số tài khoản hoặc CCCD người ủy quyền) vẫn còn trong file hiện tại.</p></section>';
 }
 $('#fileBase').onchange=async e=>{const f=e.target.files[0];if(!f)return;await luuMoc(f,$('#outBase'));e.target.value=''};
 $('#resetBase').onclick=async()=>{{const d=$('#dBase');if(d)d.open=true}if(!canEdit()){$('#outBase').innerHTML='<div class="msg bad">Bạn chỉ có quyền xem.</div>';return}await setBase(null);drawBase();$('#outBase').innerHTML='<div class="msg ok">Đã xóa mốc đầu tháng.</div>'};
