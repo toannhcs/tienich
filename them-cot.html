@@ -80,7 +80,7 @@ input[type=file]{font:inherit;max-width:100%;color:var(--text)}
 <p class="small">Sửa trực tiếp trong bảng, tự lưu.</p>
 </div></details>
 <details><summary><b>Danh sách tổ còn hoạt động</b><span id="dsInfo"></span></summary><div class="in">
-<p class="small">Dùng để tra Điểm giao dịch và nhận ra tổ trưởng, tổ phó. Khi có tổ mới hoặc đổi ban quản lý tổ, nạp lại file "Danh sách tổ còn hoạt động" có các cột Mã tổ, Tên tổ trưởng, Mã tổ trưởng, Tên tổ phó, Xã/phường, Tên điểm GD.</p>
+<p class="small">Dùng để tra Điểm giao dịch và nhận ra tổ trưởng, tổ phó. Khi có tổ mới hoặc đổi ban quản lý tổ, nạp lại file "Danh sách tổ còn hoạt động" có các cột Mã tổ, Tên tổ trưởng, Mã tổ trưởng, Tên tổ phó, Xã/phường, Tên điểm GD. Kho dùng chung chỉ nhận mã đã mã hóa, tên xã và tên điểm giao dịch.</p>
 <input type="file" id="fileDS" accept=".xlsx,.xlsm" aria-label="Chọn file danh sách tổ">
 <div id="outDS"></div>
 <button class="btn" id="resetDS" style="margin-top:10px">Về danh sách gốc</button>
@@ -138,7 +138,32 @@ async function setBase(obj){
   if(!SRV)return true;
   const v=obj?await anTen(obj):null;const ok=await srvPut('moc',v);if(ok)MOC=v;return ok;
 }
-let DS=ld('tc_ds4',DS0), CB=ld('tc_cb',CB0);   // DS: [maTo,toTruong,xa,diem]; CB: [[xa,canbo]]
+/* Danh sách tổ chỉ giữ mã băm: công cụ chỉ cần so trùng nên không cần tên, mã khách hàng của ban quản lý tổ.
+   SHA-256 bản đồng bộ vì tra theo từng dòng của file. */
+const K256=[],H256=[];
+(function(){const f=x=>(x-Math.floor(x))*4294967296|0;for(let n=2;K256.length<64;n++){let p=true;for(let i=2;i*i<=n;i++)if(n%i===0){p=false;break}
+  if(p){if(H256.length<8)H256.push(f(Math.sqrt(n)));K256.push(f(Math.cbrt(n)))}}})();
+function sha(x){
+  const b=new TextEncoder().encode(x),n=((b.length+8)>>6)+1,w=new Uint32Array(n*16),h=H256.slice(),m=new Int32Array(64);
+  b.forEach((v,i)=>{w[i>>2]|=v<<(24-i%4*8)});w[b.length>>2]|=0x80<<(24-b.length%4*8);w[n*16-1]=b.length*8;
+  const r=(v,k)=>(v>>>k)|(v<<(32-k));
+  for(let o=0;o<w.length;o+=16){
+    let [a,c,d,e,f,g,i,j]=h;
+    for(let t=0;t<64;t++){
+      m[t]=t<16?w[o+t]:(m[t-16]+(r(m[t-15],7)^r(m[t-15],18)^(m[t-15]>>>3))+m[t-7]+(r(m[t-2],17)^r(m[t-2],19)^(m[t-2]>>>10)))|0;
+      const p=(j+(r(f,6)^r(f,11)^r(f,25))+((f&g)^(~f&i))+K256[t]+m[t])|0,q=((r(a,2)^r(a,13)^r(a,22))+((a&c)^(a&d)^(c&d)))|0;
+      j=i;i=g;g=f;f=(e+p)|0;e=d;d=c;c=a;a=(p+q)|0;
+    }
+    [a,c,d,e,f,g,i,j].forEach((v,t)=>{h[t]=(h[t]+v)|0});
+  }
+  return h.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('');
+}
+const bamTo=(loai,x)=>'#'+sha('them-cot|'+loai+'|'+x).slice(0,20);
+const kMa=x=>maKey(x)?bamTo('to',maKey(x)):'',kKH=x=>maKey(x)?bamTo('kh',maKey(x)):'';
+const kTen=(loai,x,xa)=>norm(x)?bamTo(loai,norm(x)+'|'+xaKey(xa)):'';
+const daBam=r=>r.every((v,i)=>i===2||i===3||!v||/^#[0-9a-f]{20}$/.test(v));
+const bamDS=l=>l.map(r=>daBam(r)?r:[kMa(r[0]),kTen('tt',r[1],r[2]),r[2],r[3],kKH(r[4]),kTen('thon',r[5],r[2]),kTen('tp',r[6],r[2])]);
+let DS=bamDS(ld('tc_ds4',DS0)), CB=ld('tc_cb',CB0);   // DS: [#mã tổ, #tổ trưởng+xã, xã, điểm, #mã KH tổ trưởng, #thôn+xã, #tổ phó+xã]; CB: [[xa,canbo]]
 
 /* ---------- bảng cán bộ ---------- */
 function drawCB(){
@@ -247,26 +272,22 @@ function pickSheet(book){
 
 /* ---------- tra cứu ---------- */
 function buildIdx(){
-  const maTo=new Set(DS.map(r=>maKey(r[0])).filter(Boolean));
-  const byMa=new Map(),byTT=new Map(),byTB=new Map(),tpSet=new Set();
-  const ttSet=new Set();
-  for(const [ma,tt,xa,dg,mtt,tb,tp] of DS){
-    if(tp&&norm(tp))tpSet.add(norm(tp)+'|'+xaKey(xa));
-    if(tb){const k2=xaKey(xa)+'|'+norm(tb);if(!byTB.has(k2))byTB.set(k2,new Set());byTB.get(k2).add(dg)}
-    if(mtt)ttSet.add(maKey(mtt));
-    if(ma)byMa.set(maKey(ma),dg);
-    const k=norm(tt)+'|'+xaKey(xa);
-    if(!byTT.has(k))byTT.set(k,new Set());byTT.get(k).add(dg);
+  const maTo=new Set(),byMa=new Map(),byTT=new Map(),byTB=new Map(),tpSet=new Set(),ttSet=new Set();
+  const them=(m,k,v)=>{if(!m.has(k))m.set(k,new Set());m.get(k).add(v)};
+  for(const [ma,tt,,dg,mtt,tb,tp] of DS){
+    if(ma){maTo.add(ma);byMa.set(ma,dg)}
+    if(tt)them(byTT,tt,dg);if(tb)them(byTB,tb,dg);
+    if(mtt)ttSet.add(mtt);if(tp)tpSet.add(tp);
   }
   const cb=new Map();for(const [xa,c] of CB){if(xa.trim())cb.set(xaKey(xa),c)}
   return {byMa,byTT,byTB,cb,ttSet,tpSet,maTo};
 }
 function lookup(ix,xa,tt,ma,tb){
   let dg='',note='';
-  const mk=maKey(ma);
+  const mk=kMa(ma);
   if(mk&&ix.byMa.has(mk))dg=ix.byMa.get(mk);
-  if(!dg&&tt){const s=ix.byTT.get(norm(tt)+'|'+xaKey(xa));if(s&&s.size===1)dg=[...s][0]}
-  if(!dg&&tb){const s=ix.byTB.get(xaKey(xa)+'|'+norm(tb));if(s&&s.size===1)dg=[...s][0]}
+  if(!dg&&tt){const s=ix.byTT.get(kTen('tt',tt,xa));if(s&&s.size===1)dg=[...s][0]}
+  if(!dg&&tb){const s=ix.byTB.get(kTen('thon',tb,xa));if(s&&s.size===1)dg=[...s][0]}
   if(!dg)note=(tt||mk)?'Chưa có trong DS tổ':(tb?'Chưa xác định':'Thiếu tên tổ trưởng');
   const cb=ix.cb.get(xaKey(xa));
   return {dg:dg||note,cb:cb||'Chưa khai báo xã',okDg:!!dg,okCb:!!cb};
@@ -344,10 +365,10 @@ async function xuLy(file){
       const tb=cols.tb!=null?(r.cells[cols.tb]||{}).text:'';const res=lookup(ix,xa,tt,ma,tb);n++;if(res.okDg)nDg++;else bad.push('Dòng '+r.num+': '+res.dg);if(res.okCb)nCb++;else bad.push('Dòng '+r.num+': '+res.cb+' ('+xa+')');
       const st=(r.cells[cols.xa]||{}).style;
       if(cDG!=null)addCell(s.doc,r.el,cDG,res.dg,st,r.num);if(cCB!=null)addCell(s.doc,r.el,cCB,res.cb,st,r.num);
-      if(rs){const mk=(r.cells[mkh]||{}).text;const isTT=mk&&ix.ttSet.has(maKey(mk));
+      if(rs){const mk=(r.cells[mkh]||{}).text;const isTT=mk&&ix.ttSet.has(kKH(mk));
         // tổ trưởng: đúng mã KH; tổ phó: danh sách tổ chỉ có tên nên so tên không dấu trong cùng xã
-        const isTP=!isTT&&tkh!=null&&ix.tpSet.has(norm((r.cells[tkh]||{}).text)+'|'+xaKey(xa));
-        const k=isTT?'tt':isTP?'tp':'tv',m=maKey(ma);
+        const isTP=!isTT&&tkh!=null&&ix.tpSet.has(kTen('tp',(r.cells[tkh]||{}).text,xa));
+        const k=isTT?'tt':isTP?'tp':'tv',m=kMa(ma);
         // còn mã tổ đang hoạt động = chưa cho ra khỏi tổ
         const gt=cols.mt==null?'':!m?'Không còn gắn tổ':ix.maTo.has(m)?'Chưa cho ra khỏi tổ':'Tổ không còn hoạt động';
         const g=R105[res.cb]||(R105[res.cb]={n:0,tt:0,tp:0,con:0,conBQL:0,het:0});g.n++;if(k!=='tv')g[k]++;
@@ -691,11 +712,21 @@ drawBase();
     if(!r.ok)throw new Error(r.status);
     const j=await r.json();if(j.error)throw new Error(j.error);
     SRV=j;MOC=j.moc||null;
-    if(Array.isArray(j.ds)&&j.ds.length)DS=j.ds;
+    const dsCu=Array.isArray(j.ds)&&j.ds.some(r=>!daBam(r));
+    if(Array.isArray(j.ds)&&j.ds.length)DS=bamDS(j.ds);
     if(Array.isArray(j.cb)&&j.cb.length)CB=j.cb;
     else if(j.canEdit){await srvPut('cb',CB)}          // lần đầu: đưa bảng cán bộ hiện có lên kho
     if(j.canEdit&&!(Array.isArray(j.ds)&&j.ds.length)&&DS.length)await srvPut('ds',DS);
     drawCB();info();drawBase();
+    if(dsCu&&j.canEdit){   // danh sách kiểu cũ trên kho chung còn tên: gỡ bằng một nút, số liệu tra cứu giữ nguyên
+      const o=$('#outDS');o.closest('details').open=true;
+      o.innerHTML='<div class="msg warn"><b>Danh sách tổ trên kho dùng chung còn tên và mã khách hàng của tổ trưởng, tổ phó.</b> Bấm nút dưới để mã hóa; kết quả tra cứu giữ nguyên.<br><button class="btn" id="btnMaHoaDS" style="margin-top:8px">Mã hóa danh sách tổ trên kho chung</button></div>';
+      $('#btnMaHoaDS').onclick=async e=>{e.target.disabled=true;
+        let ok=await srvPut('ds',DS);
+        if(ok){await new Promise(r=>setTimeout(r,1500));ok=await srvPut('ds',DS)}   // lần 2 thay cả bản dự phòng (ds_prev)
+        if(ok)sv('tc_ds4',DS);
+        o.innerHTML=ok?'<div class="msg ok">Đã mã hóa danh sách tổ trên kho dùng chung.</div>':'<div class="msg bad">Không ghi được lên kho. Tải lại trang rồi thử lại.</div>'};
+    }
     $('#srvStat').textContent='Dữ liệu dùng chung (Cloudflare) · '+(j.canEdit?'bạn có quyền sửa':'bạn chỉ có quyền xem')+(j.meta&&j.meta.moc?' · mốc đầu tháng cập nhật '+new Date(j.meta.moc.at).toLocaleDateString('vi-VN'):'');
   }catch(e){
     SRV=null;$('#srvStat').textContent='Chưa kết nối được kho dùng chung: dữ liệu tạm lưu trên trình duyệt này.';
@@ -714,7 +745,7 @@ $('#fileDS').onchange=async e=>{
       const dg=g(cols.dg).trim();if(!dg)continue;nd.push([g(cols.mt).trim(),g(cols.tt).trim(),g(cols.xa).trim(),dg,g(cols.mtt).trim(),g(cols.tb).trim(),g(cols.tp).trim()])}
     if(!nd.length){o.innerHTML='<div class="msg bad">Không có dòng dữ liệu.</div>';return}
     if(!canEdit()){o.innerHTML='<div class="msg bad">Bạn chỉ có quyền xem, không cập nhật được danh sách tổ.</div>';return}
-    DS=nd;sv('tc_ds4',DS);if(SRV&&!(await srvPut('ds',DS))){o.innerHTML='<div class="msg bad">Không lưu được lên máy chủ, thử lại sau.</div>';return}info();o.innerHTML='<div class="msg ok">Đã cập nhật '+nd.length+' tổ.</div>';
+    DS=bamDS(nd);sv('tc_ds4',DS);if(SRV&&!(await srvPut('ds',DS))){o.innerHTML='<div class="msg bad">Không lưu được lên máy chủ, thử lại sau.</div>';return}info();o.innerHTML='<div class="msg ok">Đã cập nhật '+nd.length+' tổ.</div>';
   }catch(err){o.innerHTML='<div class="msg bad">Không đọc được file.</div>'}
   e.target.value='';
 };
