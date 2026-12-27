@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://tienich-api.khanhtoan-hubt.workers.dev blob:; form-action 'none'; base-uri 'none'">
 <title>Xử lý file rà soát tín dụng</title>
 <style>
 :root{--bg:#f4f6f9;--card:#fff;--text:#1b2430;--muted:#566270;--line:#dde3ea;--line2:#8693a1;--grid:#c3ccd6;--red:#c00000;--redbg:#fce1de;--rowmoi:#fff9e8;--link:#0563c1;--head:#eef2f7;--primary:#1f4e78;--onprimary:#fff;--ok:#0a7a3d;--bad:#c62828;--new:#c00000;--okbg:#e6f4ec;--badbg:#fdeaea;--warnbg:#fff5da;--warntx:#5c4400;--inputbg:#fff;--bar:#cfe8d8}
@@ -58,6 +59,16 @@ tr.moi td{background:var(--rowmoi)}td.o-moi,tr.moi td.o-moi{background:var(--red
 #tin{width:100%;min-height:210px;font:inherit;font-size:14px;padding:10px;border:1px solid var(--line2);border-radius:8px;background:var(--inputbg);color:var(--text)}
 .more summary{cursor:pointer;font-weight:600;padding:6px 0}
 .small{font-size:13px;color:var(--muted)}
+.cong{max-width:440px;margin:0 auto 16px}.cong label{display:block;margin:14px 0 0;font-weight:600}.cong label.small{font-weight:400;margin-top:20px;border-top:1px solid var(--line);padding-top:12px}.cong .btn{margin-top:16px}
+input[type=password],input[type=number]{font:inherit;min-height:38px;padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--inputbg);color:var(--text)}.cong input[type=password]{width:100%;margin-top:4px}input[type=number]{width:96px;text-align:right}
+[hidden]{display:none!important}.thanh{margin:0 0 4px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:16px 0 -1px;position:relative}.tabs button{font:inherit;font-weight:600;color:var(--muted);background:none;border:1px solid transparent;border-radius:8px 8px 0 0;padding:9px 16px;cursor:pointer}.tabs button[aria-selected=true]{background:var(--card);color:var(--text);border-color:var(--line);border-bottom-color:var(--card)}.tabs button:focus-visible{outline:3px solid var(--primary);outline-offset:-2px}
+#noi{border-top-left-radius:0}#noi h3:first-child{margin-top:0}.ten{font-weight:600;min-width:130px}
+.bac{display:inline-block;min-width:22px;padding:0 6px;border-radius:5px;text-align:center;font-weight:700;font-size:12px;background:var(--head);color:var(--text)}.bac.to{font-size:14px;padding:2px 10px}.b0{background:var(--okbg);color:var(--ok)}.b2{background:var(--warnbg);color:var(--warntx)}.b3{background:var(--redbg);color:var(--red)}
+.diem{font-size:19px}.hai{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:8px 32px}.hai p{margin:8px 0}.muc td,.muc th{vertical-align:middle}.muc input[type=text]{min-width:80px}
+#dau2{margin:0 0 16px;border-bottom:1px solid var(--line);gap:8px}
+.gon #drop{padding:9px 16px}.gon #drop b{display:inline;font-size:15px}.gon #drop .phu,.gon header .sub{display:none}.gon header{margin-bottom:10px}.gon #luuTin .top{margin-top:6px!important}.gon #out>.card{margin-top:8px!important}
+.btn.gui[aria-pressed=true]{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -66,11 +77,16 @@ tr.moi td{background:var(--rowmoi)}td.o-moi,tr.moi td.o-moi{background:var(--red
 <header class="top">
 <div><h1>Xử lý file rà soát tín dụng</h1>
 <p class="sub">Kéo file Excel vào, công cụ tự nhận ra loại file, thêm cột cán bộ phụ trách và lập bảng tổng hợp. File được xử lý ngay trên máy này.</p></div>
-<a class="btn" href="theo-doi.html">Theo dõi và chấm điểm →</a>
+<button class="btn" id="nutDN" aria-expanded="false">Đăng nhập</button>
 </header>
+<div id="cong" hidden></div>
+<div class="tabs" id="dau2" role="tablist" hidden><button role="tab" data-man="ngay" aria-selected="true">Báo cáo hằng ngày</button><button role="tab" data-man="td" aria-selected="false">Theo dõi và chấm điểm</button></div>
+<main id="manNgay">
 
-<div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn hoặc kéo file Excel vào đây"><b>Kéo file Excel vào đây hoặc bấm để chọn</b>Cảnh báo sai sót BC_SAISOT · Khách có TK 105 chưa đóng · Danh sách khác có cột Xã</div>
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn hoặc kéo file Excel vào đây"><b>Kéo file Excel vào đây hoặc bấm để chọn</b><span class="phu">Cảnh báo sai sót BC_SAISOT · Khách có TK 105 chưa đóng · Danh sách khác có cột Xã</span></div>
 <input type="file" id="file" accept=".xlsx,.xlsm" multiple hidden>
+<div id="luuTin"></div>
+<div id="soTin" aria-live="polite"></div>
 <div id="out" aria-live="polite"></div>
 
 <h2>Dữ liệu đối chiếu</h2>
@@ -94,6 +110,8 @@ tr.moi td{background:var(--rowmoi)}td.o-moi,tr.moi td.o-moi{background:var(--red
 </div></details>
 </div>
 <p class="small" id="srvStat"></p>
+</main>
+<div id="app" hidden></div>
 </div>
 
 <script>
@@ -614,8 +632,8 @@ function bangSaiSot(P){
   const nay=P.truoc,no=(d,c)=>(nay?soL(d.nay,'c-new',c||'','','nay'):'')+'<td class="n">'+phan(d.tr.dau?d.tr.fx/d.tr.dau:null)+'</td><td class="n g">'+num(d.duNo.kh)+'</td>'+so(Math.round(d.duNo.no/1e6));
   const dau=h('Đầu tháng')+h('Đã khắc phục')+h('Còn tồn')+h('Mới')+h('Hiện tại')+h('Tăng/giảm')+h('Tỷ lệ khắc phục');
   x+='<div class="top" style="margin:20px 0 6px"><h3 style="margin:0">Theo cán bộ</h3><label class="small">Hạn xử lý ghi trong tin nhắn <input type="date" id="han"></label></div><div class="scroll"><table><tr><th>Cán bộ</th>'+dau+(nay?h(esc(nay.nhan)):'')+h('Tỷ lệ không tính K17')+h('Số khách có lỗi',' g')+h('Dư nợ liên quan (triệu đồng)')+'<th class="g">Gửi cán bộ</th></tr>'
-    +P.cbs.map(c=>'<tr><td style="min-width:78px">'+esc(c)+'</td>'+dong(P.cb[c],c)+no(P.cb[c],c)+'<td class="g">'+(P.cb[c].hn?'<div class="row"><button class="btn nho" data-tai="'+esc(c)+'">Tải file</button><button class="btn nho" data-tin="'+esc(c)+'">Chép tin nhắn</button></div>':'<span class="z">Hết lỗi</span>')+'</td></tr>').join('')
-    +'<tr class="tot"><td>Toàn đơn vị</td>'+dong(t)+no(t)+'<td class="g"></td></tr></table></div><div id="guiRes" aria-live="polite"></div>';
+    +P.cbs.map(c=>'<tr><td style="min-width:78px">'+esc(c)+'</td>'+dong(P.cb[c],c)+no(P.cb[c],c)+'<td class="g">'+(P.cb[c].hn?'<div class="row"><button class="btn nho" data-tai="'+esc(c)+'">Tải file</button><button class="btn nho" data-tin="'+esc(c)+'">Chép tin nhắn</button><button class="btn nho gui" data-gui="'+esc(c)+'" aria-pressed="false">Đánh dấu đã gửi</button></div>':'<span class="z">Hết lỗi</span>')+'</td></tr>').join('')
+    +'<tr class="tot"><td>Toàn đơn vị</td>'+dong(t)+no(t)+'<td class="g"></td></tr></table></div><p class="small" id="guiTT"></p><div id="guiRes" aria-live="polite"></div>';
   const op=(v,t)=>'<option value="'+esc(v)+'">'+esc(t)+'</option>';
   x+='<h3 id="hCT">Danh sách lỗi</h3><div class="row" style="margin-bottom:8px"><select id="fSt" aria-label="Trạng thái">'+(nay?op('nay',nay.nhan):'')+op('moi','Lỗi mới trong tháng')+op('cu','Lỗi cũ chưa sửa')+op('','Tất cả lỗi')+'</select><select id="fCb" aria-label="Cán bộ">'+op('','Mọi cán bộ')+P.cbs.map(c=>op(c,c)).join('')+'</select><select id="fMa" aria-label="Mã lỗi">'+op('','Mọi mã lỗi')+P.list.filter(r=>r.hn).map(r=>op(r.k,r.k)).join('')+'</select></div><div id="ctRes"></div>';
   x+='<h3>Theo mã lỗi</h3><div class="scroll"><table><tr><th>Mã</th><th style="min-width:220px">Nội dung</th>'+dau+P.cbs.map(c=>h(esc(c),' g')).join('')+'</tr>'
@@ -626,7 +644,25 @@ function bangSaiSot(P){
 }
 /* nhiều file cảnh báo cùng lúc: chạy lần lượt theo ngày để ghi đủ sổ, hiện kết quả ngày cuối */
 async function xuLyNhieu(fs){
-  const l=[...fs].sort((a,b)=>ngaySo(ngayTen(a.name)).localeCompare(ngaySo(ngayTen(b.name)))||a.lastModified-b.lastModified);for(const f of l)await xuLy(f);
+  daCham=true;$('#luuTin').innerHTML='';try{localStorage.removeItem('tc_hangui')}catch(e){}
+  const l=[...fs].sort((a,b)=>ngaySo(ngayTen(a.name)).localeCompare(ngaySo(ngayTen(b.name)))||a.lastModified-b.lastModified);$('#soTin').innerHTML='';for(const f of l)await xuLy(f);gonDau();
+  const daGhi=await TD.nhan(l);
+  const f=l[l.length-1];if(!$('#out a.btn.pri[download]'))return;      // file lỗi hoặc chưa có mốc thì giữ nguyên bản lưu cũ
+  try{const x={ten:f.name,lm:f.lastModified,luc:Date.now(),moc:(getBase()||{}).file||'',so:daGhi,buf:await f.arrayBuffer()};await khoFile('readwrite',o=>o.put(x,'cuoi'));veLuu(x,false)}
+  catch(e){$('#luuTin').innerHTML='<div class="msg warn">Trình duyệt không giữ được file này, lần sau vào phải kéo lại file.</div>'}
+}
+/* file xử lý gần nhất giữ trong IndexedDB của trình duyệt này (không đưa lên kho chung) để vào lại trang là hiện đủ như cũ */
+let daCham=false;
+const gonDau=()=>document.body.classList.toggle('gon',!!$('#out a.btn.pri[download]'));
+const khoFile=(che,fn)=>new Promise((ok,no)=>{const r=indexedDB.open('them-cot',1);r.onupgradeneeded=()=>r.result.createObjectStore('file');r.onerror=()=>no(r.error);
+  r.onsuccess=()=>{const db=r.result,t=db.transaction('file',che),q=fn(t.objectStore('file'));t.oncomplete=()=>{db.close();ok(q.result)};t.onerror=t.onabort=()=>{db.close();no(t.error)}}});
+function veLuu(x,lai){const d=new Date(x.luc),o=$('#luuTin');
+  o.innerHTML='<div class="top" style="margin-top:12px"><p class="small">'+(lai?'Đang hiện lại file đã xử lý lúc ':'Đã giữ kết quả này để lần sau vào xem tiếp, xử lý lúc ')+d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+' ngày '+d.toLocaleDateString('vi-VN')+'. File chỉ lưu trên trình duyệt này.</p><button class="btn nho" id="xoaLuu">Xóa khỏi trình duyệt</button></div>';
+  $('#xoaLuu').onclick=async()=>{try{await khoFile('readwrite',s=>s.delete('cuoi'))}catch(e){o.insertAdjacentHTML('beforeend','<div class="msg bad">Chưa xóa được, thử lại sau.</div>');return}try{localStorage.removeItem('tc_hangui')}catch(e){}$('#out').innerHTML='';$('#soTin').innerHTML='';TD.quen();gonDau();o.innerHTML='<div class="msg ok">Đã xóa kết quả đang lưu. File gốc trên máy không bị ảnh hưởng.</div>'}}
+async function moLai(){
+  let x;try{x=await khoFile('readonly',o=>o.get('cuoi'))}catch(e){return}if(!x||daCham)return;
+  if(x.moc!==((getBase()||{}).file||'')){$('#luuTin').innerHTML='<div class="msg warn">Mốc đầu tháng đã khác lần xử lý file '+esc(x.ten)+' nên không hiện lại. Hãy kéo file mới vào.</div>';return}
+  await xuLy(new File([x.buf],x.ten,{lastModified:x.lm}));gonDau();if(!daCham)veLuu(x,true);
 }
 /* danh sách lỗi trên trang: lọc theo trạng thái, cán bộ, mã lỗi */
 function noiDanhSach(goc,P,ds,ctx){
@@ -639,8 +675,14 @@ function noiDanhSach(goc,P,ds,ctx){
       :'<div class="msg '+(/moi|nay/.test(st.value)?'ok':'warn')+'">'+(/moi|nay/.test(st.value)?'Không có lỗi mới':'Không có lỗi nào')+(cb.value||ma.value?' với bộ lọc đang chọn':'')+'.</div>';
     const b=q('#ctThem');if(b)b.onclick=()=>{toi+=500;ve()}};
   for(const e of [st,cb,ma])e.onchange=()=>{toi=200;ve()};
-  st.value=P.T.moi?'moi':'';ve();q('#han').onchange=()=>{q('#guiRes').innerHTML=''};     // đổi hạn thì bỏ tin cũ để không gửi nhầm
+  st.value=P.T.moi?'moi':'';ve();{const h=ld('tc_hangui',''),n=new Date(),p=v=>String(v).padStart(2,'0');if(h&&h>=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate()))q('#han').value=h}   // hạn đã qua thì không điền lại
+  q('#han').onchange=()=>{sv('tc_hangui',q('#han').value);q('#guiRes').innerHTML=''};     // đổi hạn thì bỏ tin cũ để không gửi nhầm
+  // đánh dấu do người dùng tự bấm sau khi gửi; theo từng file nên file ngày mới bắt đầu lại từ đầu
+  const khoaG=[ctx.file,ctx.mocFile,P.T.hn].join('|'),docG=()=>{const g=ld('tc_dagui',null);return g&&g.k===khoaG?g.cb:{}};
+  const veG=()=>{const g=docG(),l=P.cbs.filter(c=>P.cb[c].hn),con=l.filter(c=>!g[c]);goc.querySelectorAll('[data-gui]').forEach(b=>{const x=g[b.dataset.gui],d=x&&new Date(x),h=d&&d.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});b.setAttribute('aria-pressed',!!x);b.textContent=x?'✓ Đã gửi '+h+(d.toDateString()===new Date().toDateString()?'':' '+d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit'})):'Đánh dấu đã gửi';b.title=x?'Bấm để bỏ đánh dấu':'Bấm sau khi đã gửi xong trên Zalo'});
+    q('#guiTT').textContent=!l.length?'':con.length?'Đã gửi '+(l.length-con.length)+'/'+l.length+' cán bộ. Chưa gửi: '+con.join(', ')+'.':'Đã gửi đủ '+l.length+' cán bộ.'};veG();
   goc.addEventListener('click',async ev=>{
+    const dg=ev.target.closest('[data-gui]');if(dg){const g=docG(),c=dg.dataset.gui;if(g[c])delete g[c];else g[c]=Date.now();sv('tc_dagui',{k:khoaG,cb:g});veG();return}
     const b=ev.target.closest('[data-loc],[data-tai],[data-tin]');if(!b)return;const kq=q('#guiRes');
     if(b.dataset.loc!=null){const p=b.dataset.loc.split('|');cb.value=p[0];ma.value=p[1];st.value=p[2];toi=200;ve();q('#hCT').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
     if(b.dataset.tai!=null){const c=b.dataset.tai;b.disabled=true;
@@ -874,13 +916,13 @@ async function themDaKP(book,K,ds,moc){
 async function sheetMoi(book,K,tenS,tieu,ghi,cot,ds,mau,o,sau){
   const hr=2+ghi.length,doc=parse('<worksheet xmlns="'+NS+'"><sheetPr><tabColor rgb="'+mau+'"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+colLet(cot.length-1)+(hr+ds.length)+'"/><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><sheetData/></worksheet>'),sd=doc.getElementsByTagName('sheetData')[0];
   const dong=(n,l)=>{const r=doc.createElementNS(NS,'row');r.setAttribute('r',n);sd.appendChild(r);l.forEach((v,i)=>addCell(doc,r,i,v==null?'':v,null,n))};
-  dong(1,[tieu]);ghi.forEach((g,i)=>dong(2+i,[i?'':VE,'',g]));dong(hr,cot.map(c=>c[0]));ds.forEach((d,i)=>dong(hr+1+i,cot.map(c=>c[1](d))));
+  dong(1,[tieu]);ghi.forEach((g,i)=>dong(2+i,tenS===book.ve?[g]:[i?'':VE,'',g]));dong(hr,cot.map(c=>c[0]));ds.forEach((d,i)=>dong(hr+1+i,cot.map(c=>c[1](d))));
   const ngan=new Set();ds.forEach((d,i)=>{if(i&&d.cb!==ds[i-1].cb)ngan.add(hr+1+i)});
   keBang(K,book,{name:tenS,doc},hr,{ngan,them:null,...o});
   kids(sd,'row').slice(0,hr-1).forEach(r=>{r.setAttribute('ht','22');r.setAttribute('customHeight','1')});
-  const oA=(n,c)=>kids(kids(sd,'row')[n-1],'c').find(e=>e.getAttribute('r')===c+n);oA(1,'A').setAttribute('s',K.kieu(0,'tieuDe',false));oA(2,'A').setAttribute('s',K.kieu(0,'veTH',false));
+  const oA=(n,c)=>kids(kids(sd,'row')[n-1],'c').find(e=>e.getAttribute('r')===c+n);oA(1,'A').setAttribute('s',K.kieu(0,'tieuDe',false));if(tenS!==book.ve)oA(2,'A').setAttribute('s',K.kieu(0,'veTH',false));
   boTamGiac(doc,'A'+(hr+1)+':'+colLet(cot.length-1)+(hr+1+ds.length));
-  const h=doc.createElementNS(NS,'hyperlinks'),lk=(ref,dich)=>{const e=doc.createElementNS(NS,'hyperlink');e.setAttribute('ref',ref);e.setAttribute('location',dich);h.appendChild(e)};lk('A2',"'PHAN_TICH'!A1");
+  const h=doc.createElementNS(NS,'hyperlinks'),lk=(ref,dich)=>{const e=doc.createElementNS(NS,'hyperlink');e.setAttribute('ref',ref);e.setAttribute('location',dich);h.appendChild(e)};if(tenS!==book.ve)lk('A2',"'"+(book.ve||'PHAN_TICH')+"'!A1");
   if(sau)sau({doc,hr,oA,lk});
   doc.documentElement.insertBefore(h,kids(doc.documentElement,'pageSetup')[0]);await dangKy(book,tenS,doc);
 }
@@ -1135,7 +1177,7 @@ $('#resetBase').onclick=async()=>{{const d=$('#dBase');if(d)d.open=true}if(!canE
 drawBase();
 
 /* ---------- kết nối kho dùng chung ---------- */
-(async function(){
+const sanSang=(async function(){
   if(!/^https?:$/.test(location.protocol)){$('#srvStat').textContent='Đang chạy ngoài máy chủ: dữ liệu chỉ lưu trên trình duyệt này.';return}
   try{
     const r=await fetch(API,{cache:'no-store',credentials:CRED});
@@ -1162,6 +1204,7 @@ drawBase();
     SRV=null;$('#srvStat').textContent='Chưa kết nối được kho dùng chung: dữ liệu tạm lưu trên trình duyệt này.';
   }
 })();
+sanSang.finally(moLai);
 
 /* cập nhật DS tổ */
 $('#fileDS').onchange=async e=>{
@@ -1186,7 +1229,261 @@ dz.onclick=()=>fi.click();dz.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.pr
 fi.onchange=()=>{const l=[...fi.files];fi.value='';if(l.length)xuLyNhieu(l)};
 ['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));
 ['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
-dz.addEventListener('drop',e=>{const l=[...e.dataTransfer.files];if(l.length)xuLyNhieu(l)});
+dz.addEventListener('drop',e=>{e.stopPropagation();const l=[...e.dataTransfer.files];if(l.length)xuLyNhieu(l)});
+
+const TD=(()=>{
+/* ================== SỔ THEO DÕI VÀ CHẤM ĐIỂM (chỉ hiện sau khi đăng nhập) ==================
+   Toàn bộ sổ nén rồi mã hóa AES-GCM bằng khóa sinh từ mật khẩu (PBKDF2). Mật khẩu và khóa không lưu ở đâu; quên mật khẩu là không mở lại được. */
+const KHO='td_kho',VONG=600000,KHOA_SAU=10*60e3;
+let KEY=null,SALT=null,ST=null,BASE=null,THANG='',TAB='xl',LOC={cb:'',st:'',ma:''},hang=Promise.resolve();
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const ong=async(u,o)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(o)).arrayBuffer());
+async function sinhKhoa(mk,salt,vong){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(mk.normalize('NFC')),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:vong},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function maHoa(st){const iv=crypto.getRandomValues(new Uint8Array(12)),d=await ong(new TextEncoder().encode(JSON.stringify(st)),new CompressionStream('gzip'));
+  return JSON.stringify({loai:'so-theo-doi',v:1,vong:VONG,salt:b64(SALT),iv:b64(iv),ct:b64(new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,d)))})}
+async function moKho(txt,mk){const j=JSON.parse(txt),salt=ub64(j.salt),key=await sinhKhoa(mk,salt,j.vong);
+  const d=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(j.iv)},key,ub64(j.ct));return {key,salt,st:JSON.parse(new TextDecoder().decode(await ong(new Uint8Array(d),new DecompressionStream('gzip'))))}}
+const laKho=t=>{try{const j=JSON.parse(t);return j.loai==='so-theo-doi'&&!!(j.salt&&j.iv&&j.ct&&j.vong)}catch(e){return false}};
+/* ghi lần lượt để lần ghi sau không bị lần ghi trước đè */
+function luu(){hang=hang.then(async()=>{if(!KEY||!ST)return;try{localStorage.setItem(KHO,await maHoa(ST))}catch(e){bao('bad','Trình duyệt không lưu được sổ. Hãy tải bản sao lưu ngay trong tab Thiết lập.')}});return hang}
+const st0=()=>({thang:{},kh:{},han:1,boCN:true,k17:false,diem:{ts:30,dung:30,dau:30,tai:10},tran:3,quy:0});
+
+/* ---------- đăng nhập ---------- */
+const bao=(k,t)=>{const o=$('#bao');if(o)o.innerHTML=t?'<div class="msg '+k+'">'+t+'</div>':''};
+let saiLan=0,dongHo=null;
+function veCong(tin){
+  const co=laKho(localStorage.getItem(KHO));$('#app').innerHTML='';man('ngay');$('#dau2').hidden=true;const o=$('#cong');o.hidden=false;nut();
+  o.innerHTML='<form class="card pad cong" id="fDN"><h2 style="margin:0">Đăng nhập để theo dõi và chấm điểm</h2><p class="sub">'+(co?'Nhập mật khẩu để mở sổ.':'Lần đầu dùng trên máy này: đặt mật khẩu để tạo sổ.')+'</p>'
+    +'<input type="text" autocomplete="username" value="so-theo-doi" hidden><label>Mật khẩu<input type="password" id="mk" required autocomplete="'+(co?'current-password':'new-password')+'"></label>'
+    +(co?'':'<label>Nhập lại mật khẩu<input type="password" id="mk2" required autocomplete="new-password"></label><p class="small">Ít nhất 8 ký tự. Không có cách lấy lại mật khẩu: quên là phải lập sổ mới và nạp lại các file.</p>')
+    +'<button class="btn pri" id="vao">'+(co?'Mở sổ':'Tạo sổ')+'</button><div id="tinDN" aria-live="polite">'+(tin||'')+'</div>'
+    +'<label class="small">Có bản sao lưu? <input type="file" id="fSL" accept=".json"></label></form>';
+  $('#mk').focus();
+  $('#fSL').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await napSaoLuu(f)};
+  $('#fDN').onsubmit=async e=>{e.preventDefault();const mk=$('#mk').value,n=t=>$('#tinDN').innerHTML='<div class="msg bad">'+t+'</div>',nut=$('#vao');
+    if(!co){if(mk.length<8)return n('Mật khẩu cần ít nhất 8 ký tự.');if(mk!==$('#mk2').value)return n('Hai lần nhập mật khẩu chưa giống nhau.')}
+    nut.disabled=true;$('#tinDN').innerHTML='<p class="small">Đang mở…</p>';
+    if(co){try{const r=await moKho(localStorage.getItem(KHO),mk);KEY=r.key;SALT=r.salt;ST={...st0(),...r.st};saiLan=0}
+      catch(x){saiLan++;await new Promise(r=>setTimeout(r,Math.min(30,2**Math.max(0,saiLan-3))*1000));nut.disabled=false;n('Mật khẩu chưa đúng.');$('#mk').select();return}}
+    else{SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await sinhKhoa(mk,SALT,VONG);ST=st0();await luu()}
+    await layMoc();vaoSo();await napCho()};
+}
+async function khoa(tin){const dang=!!KEY||!!tin;clearTimeout(dongHo);await hang;KEY=SALT=ST=null;LOC={cb:'',st:'',ma:''};TAB='xl';THANG='';$('#soTin').innerHTML='';veCong(tin);if(dang&&!tin)dongCong()}
+const dongDay=()=>{if(!KEY)return;clearTimeout(dongHo);dongHo=setTimeout(()=>khoa('<div class="msg warn">Đã tự khóa vì 10 phút không thao tác.</div>'),KHOA_SAU)};
+['pointerdown','keydown','wheel'].forEach(t=>addEventListener(t,dongDay,{passive:true}));
+addEventListener('storage',e=>{if(e.key===KHO&&KEY){KEY=null;khoa('<div class="msg warn">Sổ vừa được sửa ở một cửa sổ khác nên cửa sổ này đã khóa.</div>')}});
+async function napSaoLuu(f){const t=await f.text(),n=x=>{const o=$('#tinDN')||$('#bao');o.innerHTML='<div class="msg bad">'+x+'</div>'};
+  if(!laKho(t))return n('File này không phải bản sao lưu của sổ theo dõi.');
+  if(localStorage.getItem(KHO)&&!confirm('Thay sổ đang có trên máy này bằng bản sao lưu? Sổ hiện tại sẽ mất nếu chưa sao lưu.'))return;
+  await hang;localStorage.setItem(KHO,t);await khoa('<div class="msg ok">Đã nhận bản sao lưu. Nhập mật khẩu của bản này để mở.</div>')}
+
+/* ---------- mốc và bảng cán bộ lấy từ phần báo cáo hằng ngày của trang ---------- */
+async function layMoc(){await sanSang;BASE=getBase()||null}
+async function lapGoc(base){const ix=buildIdx(),l=[];
+  for(const ma of Object.keys(base.sheets).sort())for(const it of base.sheets[ma])l.push([ma+'|'+(base.v===2?it[0]:await bam(it[0])),ma,it[2]||'',ix.cb.get(xaKey(it[2]))||'Chưa khai báo xã','','']);return l}
+
+/* ---------- nạp file ngày ---------- */
+async function napFile(file){
+  const loi=(t,khac)=>({ten:file.name,loi:t,khac});let book;try{book=await openBook(file)}catch(e){return loi('không đọc được, chỉ nhận file .xlsx',true)}
+  if(!isSaiSot(book))return loi('không phải file cảnh báo sai sót BC_SAISOT',true);
+  const bo=[],exs=[];for(const s of book.list.filter(isK)){const x=extractK(s,book.ss);if(x)exs.push(x);else bo.push(s.name.trim().toUpperCase())}
+  const n=ngaySoLieu(exs,file.name);if(!n||!n.that)return loi('không có cột ngày số liệu nên không ghi vào sổ');
+  const moc=ngaySo(ngayTen(BASE.file));if(moc&&n.d<moc)return loi('số liệu ngày '+ngayVN(n.d)+' trước mốc đầu tháng '+ngayVN(moc));
+  if(moc&&cachNgay(moc,n.d)>35)return loi('số liệu ngày '+ngayVN(n.d)+' cách mốc '+ngayVN(moc)+' quá 35 ngày. Hãy nạp mốc tháng mới trước');
+  if(file.name.replace(/\.[^.]+$/,'')&&/bo sung|TTTK/i.test(norm(file.name)))return loi('là file bổ sung, không ghi vào sổ');
+  const goc=await lapGoc(BASE);let m=ST.thang[BASE.file];
+  if(m&&(m.goc.length!==goc.length||m.goc.some((g,i)=>g[0]!==goc[i][0]))){if(Object.keys(m.ngay).length)return loi('mốc đầu tháng đã thay đổi so với sổ. Vào Thiết lập, xóa sổ tháng này rồi nạp lại các file');m=null}
+  if(!m)m=ST.thang[BASE.file]={goc,ngay:{},loi:{},nd:{}};
+  const vt=new Map(),mocCo=new Set(m.goc.map(g=>g[0])),co=new Set(),moi=[],ix=buildIdx();m.goc.forEach((g,i)=>{if(!vt.has(g[0]))vt.set(g[0],[]);vt.get(g[0]).push(i)});
+  for(const ex of exs){const c=cotCua(ex.hr),dem={};m.nd[ex.name]=TEN_FB[ex.name]||tieuDe(ex.rows,ex.hr)||m.nd[ex.name]||'';
+    const h=await Promise.all(ex.data.map(d=>bam(d.key)));
+    ex.data.forEach((d,j)=>{let hk=ex.name+'|'+h[j];if(mocCo.has(hk)){co.add(hk);for(const i of vt.get(hk)){m.goc[i][4]=/^TO /.test(norm((ex.hr.cells[ex.kc]||{}).text))?'Tổ '+d.mk:d.mk;m.goc[i][5]=d.name}}
+      const k=dem[hk]=(dem[hk]||0)+1;if(mocCo.has(hk))return;if(k>1)hk+='#'+k;const mt=c.mt==null?'':String((d.r.cells[c.mt]||{}).text||'').trim(),xa=d.xa||(mt&&ix.xaMa.get(kMa(mt)))||'';
+      moi.push(hk);m.loi[hk]=[(m.loi[hk]||[])[0]||ix.cb.get(xaKey(xa))||'Chưa khai báo xã',ex.name,xa,d.mk,d.name]})}
+  // sheet không đọc được: coi lỗi cũ của mã đó còn nguyên để không báo nhầm đã sửa
+  const cu=!!m.ngay[n.d];m.ngay[n.d]={moi,co:m.goc.map(g=>co.has(g[0])||bo.includes(g[1])?'1':'0').join('')};THANG=BASE.file;
+  const con=new Set();for(const x of Object.values(m.ngay))x.moi.forEach(k=>con.add(k));for(const k of Object.keys(m.loi))if(!con.has(k))delete m.loi[k];
+  return {ten:file.name,d:n.d,cu,moi:moi.length,bo,tre:cachNgay(n.d,n.ten)>1};
+}
+/* tuNgay: file đến từ ô up hằng ngày, bỏ qua file không phải cảnh báo; trả về các file đã đọc */
+async function napNhieu(fs,tuNgay){
+  BASE=getBase()||null;if(!BASE)return tuNgay?[]:bao('bad','Chưa có mốc đầu tháng. Hãy nạp mốc ở tab Báo cáo hằng ngày trước.');
+  const l=[...fs].sort((a,b)=>ngaySo(ngayTen(a.name)).localeCompare(ngaySo(ngayTen(b.name)))||a.lastModified-b.lastModified),kq=[];
+  for(const [i,f] of l.entries()){bao('ok','Đang đọc '+(i+1)+'/'+l.length+': '+esc(f.name));kq.push(await napFile(f));if(!ST)return []}
+  if(tuNgay&&kq.every(x=>x.khac)){bao('','');return kq}
+  await luu();ve();const ok=kq.filter(x=>x.d),xau=kq.filter(x=>x.loi&&!(tuNgay&&x.khac)),tre=ok.filter(x=>x.tre),bo=ok.filter(x=>x.bo.length),d=[...new Set(ok.map(x=>x.d))].sort();
+  if(!ST)return [];const tin=(d.length?'<div class="msg ok">Đã ghi số liệu ngày '+d.map(x=>ngayVN(x).slice(0,5)).join(', ')+' vào sổ theo dõi.</div>':'')
+    +(tre.length?'<div class="msg warn">Số liệu cũ hơn tên file: '+tre.map(x=>esc(x.ten)+' là số liệu ngày '+ngayVN(x.d).slice(0,5)).join('; ')+'. Nên xuất lại.</div>':'')
+    +(bo.length?'<div class="msg warn">Không đọc được mã '+esc([...new Set(bo.flatMap(x=>x.bo))].join(', '))+' ở một số file, lỗi đầu tháng của mã này tạm coi là chưa sửa.</div>':'')
+    +xau.map(x=>'<div class="msg '+(tuNgay?'warn':'bad')+'">'+(tuNgay?'Chưa ghi vào sổ theo dõi: ':'')+esc(x.ten)+': '+esc(x.loi)+'.</div>').join('');
+  $('#bao').innerHTML=tin;if(tuNgay)$('#soTin').innerHTML=tin;return kq;
+}
+
+/* ---------- tính sổ ---------- */
+const cong1=d=>new Date(Date.parse(d)+864e5).toISOString().slice(0,10),nghi=d=>{const t=new Date(d).getUTCDay();return t===0||t===6};
+/* ngày cuối của hạn: số liệu cuối ngày đó mà vẫn còn lỗi là trễ. Hạn 1 ngày = up hôm nay phải sửa xong trong ngày */
+function ngayHan(tu){let d=tu,n=ST.han;for(let i=0;n>0&&i<200;i++){d=cong1(d);if(!(ST.boCN&&nghi(d)))n--}return d}
+function tinh(){
+  const m=ST.thang[THANG];if(!m)return null;const ng=Object.keys(m.ngay).sort();if(!ng.length)return null;const den=ng[ng.length-1],luot=[],K=ma=>ST.k17||!/^K17/.test(ma);
+  const chay=(co,x,batDau,lan)=>{let mo=null;ng.forEach((d,i)=>{const c=co(d);if(c&&!mo&&(i>0||batDau)){mo={...x,tu:d,het:'',cuoi:d,lan:++lan};luot.push(mo)}else if(c&&mo)mo.cuoi=d;else if(!c&&mo){mo.het=d;mo=null}})};
+  const co=ng.map(d=>new Set(m.ngay[d].moi));
+  for(const [k,v] of Object.entries(m.loi))if(K(v[1]))chay(d=>co[ng.indexOf(d)].has(k),{hk:k,cb:v[0],ma:v[1],xa:v[2],mk:v[3],ten:v[4],cu:false},true,0);
+  // lỗi đầu tháng: hết rồi hiện lại thì tính là một lượt tái phát
+  const dau={},cong=(c,ma,k)=>{for(const q of [c+'|','|',c+'|'+ma,'|'+ma]){const o=dau[q]||(dau[q]={dau:0,fx:0});o[k]++}};
+  m.goc.forEach((g,i)=>{if(!K(g[1]))return;cong(g[3],g[1],'dau');if(m.ngay[den].co[i]!=='1')cong(g[3],g[1],'fx');
+    const s=ng.map(d=>m.ngay[d].co[i]),v=s.indexOf('0');if(v<0||s.indexOf('1',v)<0)return;let mo=null,lan=1;
+    for(let j=v;j<s.length;j++){if(s[j]==='1'){if(!mo){mo={hk:g[0],cb:g[3],ma:g[1],xa:g[2],mk:g[4],ten:g[5],cu:true,tu:ng[j],het:'',cuoi:ng[j],lan:++lan};luot.push(mo)}mo.cuoi=ng[j]}else if(mo){mo.het=ng[j];mo=null}}});
+  for(const x of luot){x.so=cachNgay(x.tu,x.het||den);x.hanD=ngayHan(x.tu);x.tre=x.cuoi>=x.hanD;x.tt=x.het?(x.tre?'Sửa trễ hạn':'Đã sửa'):x.tre?'Quá hạn':'Chưa sửa'}
+  luot.sort((a,b)=>vi(a.cb,b.cb)||!!a.het-!!b.het||b.tre-a.tre||a.tu.localeCompare(b.tu)||a.ma.localeCompare(b.ma)||a.xa.localeCompare(b.xa,'vi')||a.ten.localeCompare(b.ten,'vi')||a.hk.localeCompare(b.hk));
+  const cbs=[...new Set([...CB.map(c=>c[1]).filter(Boolean),...luot.map(x=>x.cb),...m.goc.map(g=>g[3])])].sort(vi),mas=[...new Set([...luot.map(x=>x.ma),...Object.keys(dau).map(k=>k.split('|')[1]).filter(Boolean)])].sort();
+  const gom=(c,ma)=>{const l=luot.filter(x=>(!c||x.cb===c)&&(!ma||x.ma===ma)),s=l.filter(x=>x.het),kh=c?+ST.kh[c]||0:cbs.every(q=>/^Chưa/.test(q)||ST.kh[q])?cbs.reduce((a,q)=>a+(+ST.kh[q]||0),0):0,d=dau[c+'|'+(ma||'')]||{dau:0,fx:0},t=l.filter(x=>x.tre).length,tai=l.filter(x=>x.lan>1).length,p=l.length,dh=l.filter(x=>x.het||x.tre).length;
+    return {ps:p,sua:s.length,con:p-s.length,tre:t,qh:l.filter(x=>x.tre&&!x.het).length,tai,tb:s.length?Math.round(s.reduce((a,x)=>a+x.so,0)/s.length*10)/10:null,kh,...d,ngay:Object.fromEntries(ng.map(n=>[n,l.filter(x=>x.tu===n).length])),
+      cs:{ts:kh?p/kh*100:null,tai:p?tai/p:null,dung:dh?(l.filter(x=>x.het&&!x.tre).length+l.filter(x=>x.het&&x.tre).length/2)/dh:null,dau:d.dau?d.fx/d.dau:null}}};
+  const o=new Map(),cua=(c,ma)=>{const k=(c||'')+'|'+(ma||'');if(!o.has(k))o.set(k,gom(c||'',ma||''));return o.get(k)};
+  return {m,ng,den,luot,cbs,mas,cua,k17:Object.values(m.loi).filter(v=>/^K17/.test(v[1])).length};
+}
+/* chấm điểm: 4 phần, điểm tối đa từng phần do người dùng đặt; mỗi phần làm tròn 0,1 trước khi cộng để tổng luôn khớp các cột */
+const PH=[['ts','Lỗi phát sinh'],['dung','Sửa đúng hạn'],['dau','Sửa lỗi đầu tháng'],['tai','Không tái phát']],lam1=v=>Math.round(v*10+1e-9)/10,so1=v=>v.toLocaleString('vi-VN',{maximumFractionDigits:1});
+const toiDa=()=>PH.reduce((a,p)=>a+ST.diem[p[0]],0);
+/* phần của điểm tối đa được hưởng, 0 đến 1; null khi thiếu số khách. Không có lỗi để xét thì hưởng đủ */
+const huong=(k,g)=>{const v=g.cs[k];if(k==='ts')return v==null?null:ST.tran>0?Math.max(0,1-v/ST.tran):v?0:1;return v==null?1:k==='tai'?1-v:v};
+const doDuoc=(k,g)=>{const v=g.cs[k];return k==='ts'?(v==null?'Thiếu số khách':so1(v)+' lỗi/100 khách'):k==='tai'?(g.tai?num(g.tai)+' lần tái phát':'Không tái phát'):k==='dau'?(g.dau?num(g.fx)+'/'+num(g.dau)+' lỗi':'Không có lỗi đầu tháng'):v==null?'Chưa có lỗi đến hạn':phan(v)};
+function cham(g){const d={},thieu=[];let tong=0;for(const [k,t] of PH){const h=huong(k,g);if(h==null&&ST.diem[k]>0){d[k]=null;thieu.push(k)}else{d[k]=lam1((h||0)*ST.diem[k]);tong+=d[k]}}tong=lam1(tong);const m=toiDa();
+  return {d,tong,du:!thieu.length&&m>0,quy:ST.quy>0&&m>0?Math.round(tong/m*ST.quy*100)/100:null,tru:PH.filter(([k])=>d[k]!=null&&d[k]<ST.diem[k]).map(([k,t])=>[t,lam1(ST.diem[k]-d[k])]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+' −'+so1(x[1])).join('; ')}}
+
+/* ---------- giao diện ---------- */
+const TABS=[['xl','Chấm điểm'],['ng','Theo ngày'],['ma','Theo mã lỗi'],['so','Sổ lỗi'],['tl','Thiết lập']],thn=(t,c)=>'<th class="n'+(c||'')+'">'+t+'</th>',o0=(v,c)=>'<td class="n '+(v?c||'':'z')+'">'+(v?num(v):'–')+'</td>';
+const oL=(v,cb,st,c,ma)=>'<td class="n '+(v?c||'':'z')+'">'+(v?'<button class="lk" data-l="'+esc([cb,st,ma||''].join('|'))+'">'+num(v)+'</button>':'–')+'</td>';
+const tenThang=k=>{const n=ngaySo(ngayTen(k));if(!n)return k;const d=n.slice(8)>'15'?new Date(Date.UTC(+n.slice(0,4),+n.slice(5,7),1)):new Date(n);return 'Tháng '+(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()};
+function vaoSo(){
+  dongCong();const o=$('#app');$('#dau2').hidden=false;man('td');const l=Object.keys(ST.thang);THANG=BASE&&ST.thang[BASE.file]?BASE.file:l.sort((a,b)=>ngaySo(ngayTen(b)).localeCompare(ngaySo(ngayTen(a))))[0]||(BASE?BASE.file:'');
+  o.innerHTML='<div class="top" style="margin-bottom:12px"><p class="sub" id="tomTat"></p><div class="row"><select id="chonT" aria-label="Tháng"></select><button class="btn" id="nap">Nạp bù ngày thiếu</button><input type="file" id="fNap" accept=".xlsx,.xlsm" multiple hidden><button class="btn pri" id="xuat">Xuất file tháng</button></div></div>'
+    +'<div id="bao" aria-live="polite"></div>'
+    +'<div class="tabs" role="tablist">'+TABS.map(t=>'<button role="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="noi" class="card pad"></div>';
+  $('#nap').onclick=()=>$('#fNap').click();$('#fNap').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)napNhieu(l)};
+  $('#chonT').onchange=e=>{THANG=e.target.value;ve()};$('#xuat').onclick=e=>tai(e.target,xuatThang);o.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;ve()});
+  dongDay();ve();if(!BASE)bao('warn','Chưa có mốc đầu tháng. Nạp mốc ở tab Báo cáo hằng ngày, mục Dữ liệu đối chiếu.');
+}
+async function tai(nut,fn){nut.disabled=true;try{const f=await fn(),a=document.createElement('a');a.href=URL.createObjectURL(f.blob);a.download=f.ten;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);bao('ok','Đã tạo file '+esc(f.ten)+'. File có mã và tên khách hàng, chỉ dùng nội bộ.')}
+  catch(e){console.error('XUAT',e);bao('bad','Chưa tạo được file: '+esc(e.message||e))}nut.disabled=false}
+function ve(){
+  const q=tinh(),l=[...new Set([...Object.keys(ST.thang),...(BASE?[BASE.file]:[])])];$('#chonT').innerHTML=l.map(k=>'<option value="'+esc(k)+'"'+(k===THANG?' selected':'')+'>'+esc(tenThang(k))+'</option>').join('');$('#chonT').hidden=!l.length;
+  $('#tomTat').textContent=q?'Số liệu đến '+ngayVN(q.den)+', từ '+q.ng.length+' ngày có file. '+(ST.k17?'Đang tính cả K17.':'Không tính K17 ('+num(q.k17)+' lỗi K17 mới để riêng).'):'Chưa có số liệu.';$('#xuat').disabled=!q;
+  document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===TAB));const o=$('#noi');
+  if(TAB==='tl'){veTL(o,q);return}if(!q){o.innerHTML='<p>Chưa có file nào trong tháng này. File up ở tab Báo cáo hằng ngày sẽ tự ghi vào đây. Các ngày trước đó: bấm <b>Nạp bù ngày thiếu</b> và chọn nhiều file BC_SAISOT cùng lúc.</p>';return}
+  ({xl:veXL,ng:veNG,ma:veMA,so:veSO})[TAB](o,q);
+  o.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{const [cb,st,ma]=b.dataset.l.split('|');LOC={cb,st,ma};TAB='so';ve()});
+}
+const ghiDau=q=>'Lỗi mới trước '+ngayVN(q.ng[0]).slice(0,5)+' tính chung vào ngày này vì đó là file đầu tiên trong sổ. Lỗi vừa phát sinh vừa sửa trong khoảng không có file thì không ghi nhận được.';
+const ghiHan=()=>'Trễ hạn: sau '+ST.han+' ngày'+(ST.boCN?' làm việc':'')+' vẫn còn lỗi, tính cả lỗi sau đó đã sửa.';
+/* cách tính từng phần, dùng chung cho trang và file xuất */
+const cachTinh=()=>({ts:'Không có lỗi được đủ điểm, trừ dần đều, từ '+so1(ST.tran)+' lỗi trên 100 khách trở lên được 0 điểm',dung:'Điểm theo tỷ lệ lỗi đến hạn đã sửa đúng hạn. Sửa trễ tính một nửa, chưa sửa tính 0. Lỗi còn trong hạn chưa xét',dau:'Điểm theo tỷ lệ lỗi có từ đầu tháng đã sửa',tai:'Trừ theo tỷ lệ lỗi tái phát trong số lỗi phát sinh'});
+function veXL(o,q){
+  const m=toiDa(),quy=ST.quy>0;
+  const dong=(c,ten)=>{const g=q.cua(c),x=c?cham(g):null;return '<tr'+(c?'':' class="tot"')+'><td class="ten">'+esc(ten)+'</td>'+oL(g.ps,c,'','st')+oL(g.sua,c,'sua','c-ok')+oL(g.con,c,'con')+oL(g.tre,c,'tre','c-new')+oL(g.tai,c,'tai')
+    +PH.map(([k],i)=>'<td class="n'+(i?'':' g')+'">'+(x?'<b>'+(x.d[k]==null?'–':so1(x.d[k]))+'</b><br>':'')+'<span class="small">'+doDuoc(k,g)+'</span></td>').join('')
+    +(c?'<td class="n g">'+(x.du?'<b class="diem">'+so1(x.tong)+'</b>':'<b>'+so1(x.tong)+'</b><br><span class="small">chưa đủ</span>')+'</td>'+(quy?'<td class="n st">'+(x.du?x.quy.toLocaleString('vi-VN'):'–')+'</td>':'')+'<td><button class="btn nho" data-p="'+esc(c)+'">Tải phiếu</button></td>':'<td class="g"></td>'+(quy?'<td></td>':'')+'<td></td>')+'</tr>'};
+  o.innerHTML='<div class="scroll"><table><tr><th>Cán bộ</th>'+thn('Phát sinh')+thn('Đã sửa')+thn('Chưa sửa')+thn('Trễ hạn')+thn('Tái phát')+PH.map(([k,t],i)=>thn(t+'<br>(tối đa '+so1(ST.diem[k])+')',i?'':' g')).join('')+thn('Tổng điểm<br>(tối đa '+so1(m)+')',' g')+(quy?thn('Quy đổi<br>(tối đa '+so1(ST.quy)+')'):'')+'<th>Phiếu tháng</th></tr>'
+    +q.cbs.map(c=>dong(c,c)).join('')+dong('','Toàn đơn vị')+'</table></div>'+(q.cbs.some(c=>!/^Chưa/.test(c)&&!ST.kh[c])?'<div class="msg warn">Chưa có số khách của một số cán bộ nên tổng điểm chưa đủ. <button class="lk" id="toiTL">Nhập số khách</button></div>':'')
+    +'<p class="small">Bấm số để xem từng lỗi. '+(c=>PH.map(([k,t])=>'<b>'+t+':</b> '+c[k].charAt(0).toLowerCase()+c[k].slice(1)+'.').join(' '))(cachTinh())+' '+ghiHan()+' '+ghiDau(q)+'</p>';
+  o.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>tai(b,()=>xuatPhieu(b.dataset.p)));if($('#toiTL'))$('#toiTL').onclick=()=>{TAB='tl';ve()};
+}
+function veNG(o,q){o.innerHTML='<div class="scroll"><table><tr><th>Ngày số liệu</th>'+q.cbs.map(c=>thn(esc(c))).join('')+thn('Tổng')+'</tr>'+q.ng.map((d,i)=>'<tr><td>'+(i?'':'Đến ')+ngayVN(d)+'</td>'+q.cbs.map(c=>o0(q.cua(c).ngay[d])).join('')+o0(q.cua('').ngay[d],'st')+'</tr>').join('')
+    +'<tr class="tot"><td>Cả tháng</td>'+q.cbs.map(c=>o0(q.cua(c).ps)).join('')+o0(q.cua('').ps)+'</tr></table></div><p class="small">Số lỗi phát sinh theo ngày số liệu. '+ghiDau(q)+'</p>'}
+function veMA(o,q){const l=q.mas.map(ma=>[ma,q.cua('',ma)]).filter(x=>x[1].ps).sort((a,b)=>b[1].ps-a[1].ps||a[0].localeCompare(b[0]));
+  o.innerHTML='<div class="scroll"><table><tr><th>Mã lỗi</th><th style="min-width:240px">Nội dung</th>'+thn('Phát sinh')+thn('Đã sửa')+thn('Chưa sửa')+thn('Trễ hạn')+thn('Tái phát')+q.cbs.map((c,i)=>thn(esc(c),i?'':' g')).join('')+'</tr>'
+    +l.map(([ma,g])=>'<tr><td><b>'+esc(ma)+'</b></td><td>'+esc(q.m.nd[ma]||TEN_FB[ma]||'')+'</td>'+oL(g.ps,'','','st',ma)+oL(g.sua,'','sua','c-ok',ma)+oL(g.con,'','con','',ma)+oL(g.tre,'','tre','c-new',ma)+oL(g.tai,'','tai','',ma)+q.cbs.map((c,i)=>oL(q.cua(c,ma).ps,c,'',i?'':'g',ma)).join('')+'</tr>').join('')+'</table></div><p class="small">Cột từng cán bộ là số lỗi phát sinh trong tháng, gồm cả lỗi đã sửa.</p>'}
+const LOCST=[['','Tất cả'],['con','Chưa sửa'],['tre','Trễ hạn'],['sua','Đã sửa'],['tai','Tái phát']],loc=(x,s)=>!s||(s==='con'?!x.het:s==='sua'?!!x.het:s==='tre'?x.tre:x.lan>1);
+function veSO(o,q){
+  const op=(v,t,c)=>'<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(t)+'</option>',l=q.luot.filter(x=>loc(x,LOC.st)&&(!LOC.cb||x.cb===LOC.cb)&&(!LOC.ma||x.ma===LOC.ma));
+  o.innerHTML='<div class="row" style="margin-bottom:8px"><select id="s1" aria-label="Cán bộ">'+op('','Mọi cán bộ',LOC.cb)+q.cbs.map(c=>op(c,c,LOC.cb)).join('')+'</select><select id="s2" aria-label="Tình trạng">'+LOCST.map(x=>op(x[0],x[1],LOC.st)).join('')+'</select><select id="s3" aria-label="Mã lỗi">'+op('','Mọi mã lỗi',LOC.ma)+q.mas.map(c=>op(c,c,LOC.ma)).join('')+'</select><span class="small">'+num(l.length)+' lượt lỗi</span></div>'
+    +(l.length?'<div class="scroll"><table><tr><th>Cán bộ</th><th>Mã lỗi</th><th>Xã</th><th>Mã KH</th><th>Tên khách hàng</th><th>Phát sinh</th><th>Hạn sửa</th><th>Hết lỗi</th><th class="n">Số ngày</th><th>Tình trạng</th><th class="n">Lần thứ</th></tr>'+l.slice(0,500).map(x=>'<tr><td>'+esc(x.cb)+'</td><td title="'+esc(q.m.nd[x.ma]||'')+'"><b>'+esc(x.ma)+'</b></td><td>'+esc(x.xa)+'</td><td>'+esc(x.mk)+'</td><td>'+esc(x.ten)+'</td><td>'+ngayVN(x.tu)+'</td><td>'+ngayVN(x.hanD)+'</td><td>'+ngayVN(x.het)+'</td><td class="n">'+x.so+'</td><td'+(x.tre&&!x.het?' class="o-moi"':'')+'>'+x.tt+'</td><td class="n">'+x.lan+(x.cu?' (lỗi đầu tháng)':'')+'</td></tr>').join('')+'</table></div>'+(l.length>500?'<p class="small">Đang hiện 500 dòng đầu, xem đủ trong file xuất.</p>':''):'<div class="msg ok">Không có lỗi nào với bộ lọc đang chọn.</div>');
+  $('#s1').onchange=e=>{LOC.cb=e.target.value;ve()};$('#s2').onchange=e=>{LOC.st=e.target.value;ve()};$('#s3').onchange=e=>{LOC.ma=e.target.value;ve()}}
+function veTL(o,q){
+  const cbs=(q?q.cbs:[...new Set(CB.map(c=>c[1]).filter(Boolean))].sort(vi)).filter(c=>!/^Chưa/.test(c)),ng=q?q.ng:[],so=(a,v)=>'<input type="number" min="0" step="any" '+a+' value="'+esc(v==null?'':v)+'">';
+  o.innerHTML='<div class="hai"><section><h3>Số khách đang quản lý</h3><div class="scroll"><table><tr><th>Cán bộ</th><th>Số khách</th></tr>'+cbs.map(c=>'<tr><td>'+esc(c)+'</td><td>'+so('data-kh="'+esc(c)+'" aria-label="Số khách '+esc(c)+'"',ST.kh[c])+'</td></tr>').join('')+'</table></div></section>'
+    +'<section><h3>Cách tính</h3><p><label>Phải sửa xong trong '+so('id="hanSua" style="width:70px"',ST.han)+' ngày</label></p><p><label><input type="checkbox" id="boCN"'+(ST.boCN?' checked':'')+'> Không tính thứ bảy, chủ nhật vào hạn</label></p><p><label><input type="checkbox" id="k17"'+(ST.k17?' checked':'')+'> Tính cả K17, K17B vào mọi số liệu và điểm</label></p></section></div>'
+    +'<h3>Thang điểm</h3><div class="scroll"><table class="muc"><tr><th>Phần</th><th>Điểm tối đa</th><th>Cách tính</th></tr>'
+    +(c=>PH.map(([k,t])=>'<tr><td>'+t+'</td><td>'+so('data-d="'+k+'" aria-label="Điểm tối đa phần '+t+'"',ST.diem[k])+'</td><td class="small">'+c[k]+'.</td></tr>').join(''))(cachTinh())+'<tr class="tot"><td>Tổng</td><td>'+so1(toiDa())+'</td><td></td></tr></table></div>'
+    +'<p><label>Phần lỗi phát sinh được 0 điểm khi từ '+so('id="tran" style="width:80px"',ST.tran)+' lỗi trên 100 khách</label></p><p><label>Quy đổi tổng điểm sang thang '+so('id="quy" style="width:80px"',ST.quy||'')+' điểm để cộng vào bảng xếp loại chung</label> <span class="small">(để trống nếu không cần)</span></p>'
+    +'<h3>Các ngày đã nạp</h3>'+(ng.length?'<p class="small">Bấm một ngày để bỏ nếu nạp nhầm.</p><div class="row">'+ng.map(d=>'<button class="btn nho" data-bo="'+d+'">'+ngayVN(d).slice(0,5)+' ×</button>').join('')+'<button class="btn nho" id="xoaT">Xóa sổ '+esc(tenThang(THANG))+'</button></div>':'<p class="small">Chưa có ngày nào.</p>')
+    +'<h3>Sao lưu</h3><p class="small">Sổ chỉ nằm trên trình duyệt này. Bản sao lưu cũng được mã hóa, mở bằng mật khẩu lúc sao lưu.</p><div class="row"><button class="btn" id="sl">Tải bản sao lưu</button><label class="small">Nạp bản sao lưu <input type="file" id="nsl" accept=".json"></label></div>'
+    +'<h3>Đổi mật khẩu</h3><form class="row" id="doi"><input type="password" id="m0" placeholder="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại" autocomplete="current-password" required><input type="password" id="m1" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới" autocomplete="new-password" required><input type="password" id="m2" placeholder="Nhập lại mật khẩu mới" aria-label="Nhập lại mật khẩu mới" autocomplete="new-password" required><button class="btn">Đổi</button></form>';
+  const xong=()=>{luu();ve()},s=v=>v===''||isNaN(+v)?'':Math.max(0,+v);
+  o.querySelectorAll('[data-kh]').forEach(e=>e.onchange=()=>{const v=Math.floor(s(e.value)||0);if(v)ST.kh[e.dataset.kh]=v;else delete ST.kh[e.dataset.kh];luu()});
+  $('#hanSua').onchange=e=>{ST.han=Math.min(60,Math.max(1,Math.floor(+e.target.value||1)));xong()};$('#boCN').onchange=e=>{ST.boCN=e.target.checked;xong()};$('#k17').onchange=e=>{ST.k17=e.target.checked;xong()};
+  o.querySelectorAll('[data-d]').forEach(e=>e.onchange=()=>{ST.diem={...ST.diem,[e.dataset.d]:Math.min(1000,+s(e.value)||0)};xong()});
+  $('#tran').onchange=e=>{const v=+s(e.target.value);if(v>0)ST.tran=v;xong()};$('#quy').onchange=e=>{ST.quy=+s(e.target.value)||0;xong()};
+  o.querySelectorAll('[data-bo]').forEach(b=>b.onclick=()=>{if(!confirm('Bỏ số liệu ngày '+ngayVN(b.dataset.bo)+' khỏi sổ? Muốn có lại phải nạp lại file ngày đó.'))return;delete ST.thang[THANG].ngay[b.dataset.bo];xong()});
+  if($('#xoaT'))$('#xoaT').onclick=()=>{if(!confirm('Xóa toàn bộ sổ '+tenThang(THANG)+'? Không lấy lại được nếu chưa sao lưu.'))return;delete ST.thang[THANG];xong()};
+  $('#sl').onclick=e=>tai(e.target,async()=>({ten:'Sao_luu_so_theo_doi_'+new Date().toLocaleDateString('vi-VN').replace(/\//g,'-')+'.json',blob:new Blob([await maHoa(ST)],{type:'application/json'})})).then(()=>bao('ok','Đã tải bản sao lưu, mở bằng mật khẩu hiện tại.'));
+  $('#nsl').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)napSaoLuu(f)};
+  $('#doi').onsubmit=async e=>{e.preventDefault();const a=$('#m0').value,b=$('#m1').value;if(b.length<8)return bao('bad','Mật khẩu mới cần ít nhất 8 ký tự.');if(b!==$('#m2').value)return bao('bad','Hai lần nhập mật khẩu mới chưa giống nhau.');
+    await hang;try{await moKho(localStorage.getItem(KHO),a)}catch(x){return bao('bad','Mật khẩu hiện tại chưa đúng.')}
+    SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await sinhKhoa(b,SALT,VONG);await luu();e.target.reset();bao('ok','Đã đổi mật khẩu. Bản sao lưu cũ vẫn mở bằng mật khẩu cũ.')};
+}
+
+/* ---------- xuất Excel ---------- */
+async function sachMoi(ve){
+  const zip=new JSZip(),dau='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',RN='http://schemas.openxmlformats.org/officeDocument/2006/relationships',PK='http://schemas.openxmlformats.org/package/2006/';
+  zip.file('xl/styles.xml',dau+'<styleSheet xmlns="'+NS+'"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs></styleSheet>');
+  zip.file('[Content_Types].xml',dau+'<Types xmlns="'+PK+'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>');
+  zip.file('_rels/.rels',dau+'<Relationships xmlns="'+PK+'relationships"><Relationship Id="rId1" Type="'+RN+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+  zip.file('xl/_rels/workbook.xml.rels',dau+'<Relationships xmlns="'+PK+'relationships"><Relationship Id="rId1" Type="'+RN+'/styles" Target="styles.xml"/></Relationships>');
+  zip.file('xl/workbook.xml',dau+'<workbook xmlns="'+NS+'" xmlns:r="'+RN+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets/></workbook>');
+  const book={zip,ss:[],list:[],ve};return [book,await taoKieu(book)]}
+async function dongSach(book,K,ten){K.luu();await lapTieuDe(book,book.lap||[]);return {ten:tenFile(ten)+'.xlsx',blob:await book.zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'})}}
+const ghiK17=()=>ST.k17?'Tính cả K17, K17B.':'Không tính K17, K17B.';
+/* sheet sổ lỗi dùng chung cho file tháng và phiếu cá nhân */
+const sheetSo=(book,K,q,l,rieng)=>sheetMoi(book,K,'SO_LOI',rieng?'LỖI PHÁT SINH TRONG THÁNG':'SỔ LỖI PHÁT SINH TRONG THÁNG',[num(l.length)+' lượt lỗi, tính cả lỗi đã sửa. Số liệu đến '+ngayVN(q.den)+'. '+ghiK17()],
+  [...(rieng?[]:[['Cán bộ tín dụng',d=>d.cb]]),['Tình trạng',d=>d.tt],['Mã lỗi',d=>d.ma],['Nội dung',d=>q.m.nd[d.ma]||''],['Xã',d=>d.xa],['Mã KH',d=>d.mk],['Tên KH',d=>d.ten],['Ngày phát sinh',d=>ngayVN(d.tu)],['Hạn sửa',d=>ngayVN(d.hanD)],['Ngày hết lỗi',d=>ngayVN(d.het)],['Số ngày',d=>d.so],['Lần thứ',d=>d.lan],['Ghi chú',d=>d.cu?'Lỗi đầu tháng hiện lại':'']],l,'FF7F8C99',
+  {gon:{'NOI DUNG':44},kieu:(t,n)=>t==='TINH TRANG'&&(l[n-4]||{}).tt==='Quá hạn'?'do':['TINH TRANG','NGAY PHAT SINH','HAN SUA','NGAY HET LOI','SO NGAY','LAN THU'].includes(t)?'giua':null});
+async function xuatThang(){
+  const q=tinh(),[book,K]=await sachMoi('DIEM_THANG'),T='Toàn đơn vị',hr=4,ds=[...q.cbs,''].map(c=>({cb:c||T,tong:!c,...q.cua(c),x:c?cham(q.cua(c)):null})),dTu={};q.luot.forEach((x,i)=>{if(!dTu[x.cb])dTu[x.cb]=4+i});
+  const tong=n=>n===hr+ds.length,kieu=(giu)=>(t,n)=>tong(n)?(t==='CAN BO TIN DUNG'?'tongT':'tong'):giu.includes(t)?null:'giua';
+  // sheet chèn vào đầu nên lập từ sau ra trước
+  await sheetSo(book,K,q,q.luot,false);
+  const mas=q.mas.map(ma=>({ma,nd:q.m.nd[ma]||TEN_FB[ma]||'',...q.cua('',ma)})).filter(x=>x.ps).sort((a,b)=>b.ps-a.ps||a.ma.localeCompare(b.ma)),gm=q.cua('');
+  const lm=[...mas,{ma:'Tổng',nd:'',...gm,tong:true}];
+  await sheetMoi(book,K,'THEO_MA_LOI','LỖI PHÁT SINH THEO MÃ LỖI',['Cột từng cán bộ là số lỗi phát sinh trong tháng, gồm cả lỗi đã sửa. '+ghiK17()],[['Mã lỗi',d=>d.ma],['Nội dung',d=>d.nd],['Phát sinh',d=>d.ps],['Đã sửa',d=>d.sua],['Chưa sửa',d=>d.con],['Trễ hạn',d=>d.tre],['Tái phát',d=>d.tai],...q.cbs.map(c=>[c,d=>q.cua(c,d.tong?'':d.ma).ps])],lm,'FF7F8C99',
+    {locBo:true,gon:{'NOI DUNG':48},kieu:(t,n)=>n===3+lm.length?(t==='MA LOI'?'tongT':'tong'):t==='NOI DUNG'?null:'giua'});
+  const lng=[...q.ng.map((d,i)=>({d,t:(i?'':'Đến ')+ngayVN(d)})),{t:'Cả tháng'}];
+  await sheetMoi(book,K,'THEO_NGAY','LỖI PHÁT SINH THEO NGÀY',[ghiDau(q)],[['Ngày số liệu',x=>x.t],...q.cbs.map(c=>[c,x=>x.d?q.cua(c).ngay[x.d]:q.cua(c).ps]),['Tổng',x=>x.d?gm.ngay[x.d]:gm.ps]],lng,'FF7F8C99',{locBo:true,kieu:(t,n)=>n===3+lng.length?'tong':'giua'});
+  const ct=cachTinh(),lt=PH.map(([k,t])=>({t,d:ST.diem[k],c:ct[k]}));
+  await sheetMoi(book,K,'CACH_TINH_DIEM','CÁCH TÍNH ĐIỂM',[ghiK17()+' '+ghiHan()],[['Phần',d=>d.t],['Điểm tối đa',d=>d.d],['Cách tính',d=>d.c]],[...lt,{t:'Tổng',d:toiDa(),c:ST.quy>0?'Quy đổi sang thang '+so1(ST.quy)+' điểm':''}],'FF7F8C99',{locBo:true,gon:{'CACH TINH':90},kieu:(t,n)=>n===4+lt.length?(t==='DIEM TOI DA'?'tong':'tongT'):t==='DIEM TOI DA'?'giua':null});
+  await sheetMoi(book,K,'DIEM_THANG','THEO DÕI LỖI VÀ CHẤM ĐIỂM CÁN BỘ – '+tenThang(THANG).toUpperCase(),['Số liệu đến '+ngayVN(q.den)+', từ '+q.ng.length+' ngày có file. '+ghiK17()+' '+ghiHan(),'Bấm số phát sinh để xem từng lỗi. Cách tính từng phần ở sheet CACH_TINH_DIEM.'],
+    [['Cán bộ tín dụng',d=>d.cb],['Phát sinh',d=>d.ps],['Đã sửa',d=>d.sua],['Chưa sửa',d=>d.con],['Trễ hạn',d=>d.tre],['Tái phát',d=>d.tai],['Lỗi đầu tháng',d=>d.dau],['Đã sửa lỗi đầu tháng',d=>d.fx],['Số khách quản lý',d=>d.kh||'–'],['Lỗi trên 100 khách',d=>d.cs.ts==null?'–':lam1(d.cs.ts)],
+     ...PH.map(([k,t])=>['Điểm '+t.toLowerCase()+' (tối đa '+so1(ST.diem[k])+')',d=>d.x?(d.x.d[k]==null?'Thiếu số khách':d.x.d[k]):'']),['Tổng điểm (tối đa '+so1(toiDa())+')',d=>d.x?(d.x.du?d.x.tong:'Chưa đủ'):''],...(ST.quy>0?[['Quy đổi (tối đa '+so1(ST.quy)+')',d=>d.x?(d.x.du?d.x.quy:'–'):'']]:[]),['Điểm bị trừ',d=>d.x?d.x.tru:'']],ds,'FF2E75B6',
+    {ngan:new Set([hr+ds.length]),locBo:true,khoa:/^CAN BO TIN DUNG$/,gon:{'DIEM BI TRU':46},kieu:(t,n)=>!tong(n)&&t==='PHAT SINH'&&dTu[(ds[n-hr-1]||{}).cb]?'lk':!tong(n)&&/^(TONG DIEM|QUY DOI)/.test(t)?'nhap':kieu(['CAN BO TIN DUNG','DIEM BI TRU'])(t,n)},
+    ({lk})=>ds.forEach((d,i)=>{if(!d.tong&&dTu[d.cb])lk('B'+(hr+1+i),"'SO_LOI'!A"+dTu[d.cb])}));
+  return dongSach(book,K,'Theo doi cham diem '+tenThang(THANG).replace('/','-')+' den '+ngayVN(q.den).replace(/\//g,'-'));
+}
+async function xuatPhieu(c){
+  const q=tinh(),g=q.cua(c),x=cham(g),[book,K]=await sachMoi('PHIEU_THANG'),l=q.luot.filter(y=>y.cb===c),mas=q.mas.map(ma=>[ma,q.cua(c,ma)]).filter(y=>y[1].ps).sort((a,b)=>b[1].ps-a[1].ps);
+  await sheetSo(book,K,q,l,true);
+  const dau=[['Lỗi phát sinh trong tháng',g.ps,''],['Đã sửa',g.sua,''],['Chưa sửa',g.con,''],['Trễ hạn',g.tre,'Sau '+ST.han+' ngày'+(ST.boCN?' làm việc':'')+' vẫn còn lỗi'],['Tái phát',g.tai,''],['Số ngày sửa trung bình',g.tb==null?'–':g.tb,''],['Số khách quản lý',g.kh||'–','']],
+    dm=PH.map(([k,t])=>['Điểm '+t.toLowerCase()+' (tối đa '+so1(ST.diem[k])+')',x.d[k]==null?'–':x.d[k],doDuoc(k,g)]),iX=dau.length+dm.length,
+    ds=[...dau,...dm,['TỔNG ĐIỂM (tối đa '+so1(toiDa())+')',x.du?x.tong:'Chưa đủ',x.du?(x.quy!=null?'Quy đổi: '+x.quy.toLocaleString('vi-VN')+' / '+so1(ST.quy)+' điểm':''):'Thiếu số khách quản lý'],...mas.map(([ma,y])=>['Mã '+ma+': '+(q.m.nd[ma]||''),y.ps,'Đã sửa '+num(y.sua)+', chưa sửa '+num(y.con)])];
+  await sheetMoi(book,K,'PHIEU_THANG','PHIẾU THEO DÕI LỖI '+tenThang(THANG).toUpperCase()+' – '+c.toUpperCase(),['Số liệu đến '+ngayVN(q.den)+'. '+ghiK17()],[['Chỉ tiêu',d=>d[0]],['Kết quả',d=>d[1]],['Ghi chú',d=>d[2]]],ds,'FF2E75B6',
+    {locBo:true,gon:{'CHI TIEU':60,'GHI CHU':48},ngan:new Set([4+dau.length,4+iX,5+iX]),kieu:(t,n)=>n===4+iX?(t==='KET QUA'?'tong':'tongT'):t==='KET QUA'?'giua':null},({lk})=>lk('B4',"'SO_LOI'!A1"));
+  return dongSach(book,K,'Phieu thang '+tenThang(THANG).replace(/^Tháng /,'').replace('/','-')+' '+c);
+}
+/* ---------- nối với phần báo cáo hằng ngày ---------- */
+const duoc=window.isSecureContext&&!!window.CompressionStream,man=m=>{$('#manNgay').hidden=m!=='ngay';$('#app').hidden=m!=='td';document.querySelectorAll('[data-man]').forEach(b=>b.setAttribute('aria-selected',b.dataset.man===m))};
+const nut=()=>{const b=$('#nutDN');b.textContent=KEY?'Khóa sổ':'Đăng nhập';b.setAttribute('aria-expanded',!KEY&&!$('#cong').hidden)},dongCong=()=>{$('#cong').hidden=true;$('#cong').innerHTML='';nut()};
+$('#nutDN').onclick=()=>{if(KEY)khoa();else if($('#cong').hidden){if(duoc)veCong();else{$('#cong').hidden=false;$('#cong').innerHTML='<div class="msg bad">Trình duyệt này quá cũ hoặc trang không mở qua https nên không mã hóa được sổ. Hãy dùng Chrome hoặc Edge bản mới.</div>'}}else dongCong()};
+document.querySelectorAll('[data-man]').forEach(b=>b.onclick=()=>{if(!KEY)return;man(b.dataset.man);if(b.dataset.man==='td'){BASE=getBase()||null;ve()}});
+['dragover','drop'].forEach(t=>addEventListener(t,e=>{if(e.defaultPrevented)return;e.preventDefault();const l=t==='drop'?[...e.dataTransfer.files]:[];if(l.length){if(KEY&&!$('#app').hidden)napNhieu(l);else if(!$('#manNgay').hidden)xuLyNhieu(l)}}));
+/* file up lúc chưa đăng nhập: giữ trong lần mở trang này, đăng nhập xong thì ghi vào sổ */
+let cho=[];
+const goiY=()=>{if(cho.length&&laKho(localStorage.getItem(KHO)))$('#soTin').innerHTML='<p class="small">Chưa đăng nhập nên chưa ghi file này vào sổ theo dõi. Đăng nhập là trang tự ghi.</p>'};
+async function nhan(l){if(!KEY){cho.push(...l.filter(f=>/SAISOT/i.test(f.name)));goiY();return false}try{return (await napNhieu(l,true)).some(x=>x.d)}catch(e){console.error('GHI_SO',e);$('#soTin').innerHTML='<div class="msg bad">Chưa ghi được vào sổ theo dõi. Vào tab Theo dõi và chấm điểm, bấm Nạp bù ngày thiếu.</div>';return false}}
+async function napCho(){let l=cho;cho=[];let x=null;try{x=await khoFile('readonly',o=>o.get('cuoi'))}catch(e){}
+  if(x&&!x.so&&/SAISOT/i.test(x.ten)&&x.moc===((getBase()||{}).file||'')&&!l.some(f=>f.name===x.ten))l=[...l,new File([x.buf],x.ten,{lastModified:x.lm})];
+  if(!l.length)return;const ok=await nhan(l);if(ok&&x&&!x.so)try{await khoFile('readwrite',o=>o.put({...x,so:true},'cuoi'))}catch(e){}}
+if(location.hash==='#theo-doi'&&duoc)veCong();
+return {nhan,quen:()=>{cho=[]}};
+})();
 </script>
 </body>
 </html>
