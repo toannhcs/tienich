@@ -206,22 +206,78 @@ async function openBook(file){
   }
   return {zip,ss,list};
 }
-/* tô vàng dòng: nhân bản kiểu ô hiện có, chỉ đổi màu nền */
-function makeYellow(book){
+/* ---------- định dạng bảng kết quả: kẻ ô, cột chính nổi màu, số tiền ngắt hàng nghìn ---------- */
+const COT_CHINH=/^((KH )?(TEN ?KH|MA ?KH)|TEN KHACH HANG|MA KHACH( HANG)?|HO TEN|HO VA TEN|(TO )?TEN ?(TT|TO)|(TEN )?TO TRUONG|(KU )?CHTRINH|(TEN )?CHUONG TRINH( VAY)?|TEN ?CT)$/;
+const COT_TIEN=/(DU ?NO|D ?NO ?(THAN|QHAN|KHOANH)|SO ?DU(?![A-Z])|DU ?(TK(?![A-Z])|10[45])|LAI ?TON|GNGAN|SO TIEN|TONG DN|CHUYEN QH)/;
+const COT_THEM=['CAN BO TIN DUNG PHU TRACH','SO VOI DAU THANG','DIEM GIAO DICH','RA SOAT THONG TIN','TINH TRANG TO','CANH BAO'];
+async function taoKieu(book){
   const sf=book.zip.file('xl/styles.xml');if(!sf)return null;
-  return sf.async('string').then(t=>{
-    const doc=parse(t);const cx=doc.getElementsByTagName('cellXfs')[0],fl=doc.getElementsByTagName('fills')[0];
-    if(!cx||!fl)return null;
-    const f=doc.createElementNS(NS,'fill'),pf=doc.createElementNS(NS,'patternFill');pf.setAttribute('patternType','solid');
-    const fg=doc.createElementNS(NS,'fgColor');fg.setAttribute('rgb','FFFFFF00');const bg=doc.createElementNS(NS,'bgColor');bg.setAttribute('indexed','64');
-    pf.appendChild(fg);pf.appendChild(bg);f.appendChild(pf);fl.appendChild(f);
-    const fid=fl.children.length-1;fl.setAttribute('count',fl.children.length);
-    const cache={};
-    const sty=sid=>{sid=sid==null?0:+sid;if(cache[sid]!=null)return cache[sid];
-      const x=cx.children[sid].cloneNode(true);x.setAttribute('fillId',fid);x.setAttribute('applyFill','1');
-      cx.appendChild(x);cx.setAttribute('count',cx.children.length);return cache[sid]=cx.children.length-1};
-    return {row(el){for(const c of kids(el,'c'))c.setAttribute('s',sty(c.getAttribute('s')))},save(){book.zip.file('xl/styles.xml',new XMLSerializer().serializeToString(doc))}};
-  });
+  const doc=parse(await sf.async('string'));const g=n=>doc.getElementsByTagName(n)[0];
+  const cx=g('cellXfs'),fl=g('fills'),fo=g('fonts'),bo=g('borders');if(!cx||!fl||!fo||!bo)return null;
+  const them=(par,el)=>{par.appendChild(el);par.setAttribute('count',par.children.length);return par.children.length-1};
+  const xml=x=>doc.importNode(parse('<r xmlns="'+NS+'">'+x+'</r>').documentElement.firstElementChild,true);
+  const nen=c=>them(fl,xml('<fill><patternFill patternType="solid"><fgColor rgb="FF'+c+'"/><bgColor indexed="64"/></patternFill></fill>'));
+  const canh=n=>'<'+n+' style="thin"><color rgb="FFBFC8D2"/></'+n+'>';
+  const vien=them(bo,xml('<border>'+['left','right','top','bottom'].map(canh).join('')+'<diagonal/></border>'));
+  // dau/dauC: tiêu đề thường/cột chính; chinh: cột chính; moi/moiC: dòng mới phát sinh, ô thường/cột chính; luuY: ô cần chú ý
+  const N={dau:nen('5B7083'),dauC:nen('1F4E78'),chinh:nen('EAF2FA'),moi:nen('FFF8DC'),moiC:nen('FFD966'),luuY:nen('FFD966')};
+  const chuDau=them(fo,xml('<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>')),dam={},nho={};
+  const chuDam=id=>{if(dam[id]!=null)return dam[id];const x=fo.children[id].cloneNode(true);kids(x,'b').concat(kids(x,'color')).forEach(e=>e.remove());
+    x.insertBefore(doc.createElementNS(NS,'b'),x.firstChild);const m=doc.createElementNS(NS,'color');m.setAttribute('rgb','FF7A2E00');const sz=kids(x,'sz')[0];x.insertBefore(m,sz?sz.nextSibling:null);return dam[id]=them(fo,x)};
+  return {
+    kieu(sid,k,tien){
+      sid=sid==null?0:+sid;const q=sid+'|'+k+'|'+tien;if(nho[q]!=null)return nho[q];
+      const x=(cx.children[sid]||cx.children[0]).cloneNode(true),dau=k==='dau'||k==='dauC';
+      x.setAttribute('borderId',vien);x.setAttribute('applyBorder','1');x.setAttribute('fillId',N[k]==null?0:N[k]);x.setAttribute('applyFill','1');
+      if(dau||k==='moiC'||k==='luuY'){x.setAttribute('fontId',dau?chuDau:chuDam(+x.getAttribute('fontId')||0));x.setAttribute('applyFont','1')}
+      if(tien&&!dau){x.setAttribute('numFmtId','3');x.setAttribute('applyNumberFormat','1')}
+      kids(x,'alignment').forEach(e=>e.remove());
+      const a=doc.createElementNS(NS,'alignment');a.setAttribute('vertical','center');if(dau){a.setAttribute('horizontal','center');a.setAttribute('wrapText','1')}else if(tien)a.setAttribute('horizontal','right');
+      x.insertBefore(a,x.firstChild);x.setAttribute('applyAlignment','1');
+      return nho[q]=them(cx,x)},
+    luu(){book.zip.file('xl/styles.xml',new XMLSerializer().serializeToString(doc))}
+  };
+}
+/* o.moi: tập số dòng mới phát sinh; o.luuY(tên cột, chữ trong ô): ô cần chú ý; o.toi_thieu: độ rộng tối thiểu */
+function keBang(K,book,s,hrNum,o){
+  const doc=s.doc,rows=readRows(doc,book.ss),hr=rows.find(r=>r.num===hrNum);if(!K||!hr)return;
+  const cot=Object.entries(hr.cells).filter(([,c])=>String(c.text).trim()).map(([i,c])=>({i:+i,ten:norm(c.text),chu:String(c.text).trim()})).sort((a,b)=>a.i-b.i);if(!cot.length)return;
+  const c0=cot[0].i,c1=cot[cot.length-1].i,data=rows.filter(r=>r.num>hrNum&&Object.values(r.cells).some(c=>String(c.text).trim()));
+  const T=[];for(let i=c0;i<=c1;i++)T[i]={ten:'',rong:0};
+  for(const c of cot)Object.assign(T[c.i],{ten:c.ten,rong:Math.max(Math.ceil(c.chu.length/2)+1,...c.chu.split(/\s+/).map(w=>w.length)),
+    tien:!/^NGAY/.test(c.ten)&&COT_TIEN.test(c.ten),chinh:COT_CHINH.test(c.ten)});
+  const laSo=x=>/^-?\d+(\.\d+)?(E[+-]?\d+)?$/i.test(x);
+  for(let i=c0;i<=c1;i++)if(T[i].tien){       // chỉ coi là cột tiền khi mọi ô có dữ liệu đều là số
+    if(data.some(r=>{const x=String((r.cells[i]||{}).text||'').trim();return x&&!laSo(x)}))T[i].tien=false;else T[i].chinh=true}
+  for(const r of [hr,...data]){
+    const dau=r===hr,moi=!dau&&o.moi&&o.moi.has(r.num),co={};let truoc=null;
+    for(const c of kids(r.el,'c'))co[colIdx(/^[A-Z]+/.exec(c.getAttribute('r'))[0])]=c;
+    for(let i=c1;i>=c0;i--){                   // đi từ phải sang để chèn ô trống đúng thứ tự cột
+      let c=co[i];if(!c){c=doc.createElementNS(NS,'c');c.setAttribute('r',colLet(i)+r.num);
+        const sau=truoc||kids(r.el,'c').find(x=>colIdx(/^[A-Z]+/.exec(x.getAttribute('r'))[0])>i)||null;r.el.insertBefore(c,sau)}
+      truoc=c;const t=T[i],x=String((r.cells[i]||{}).text||'').trim();
+      if(t.tien&&!dau&&x&&(c.getAttribute('t')||'n')!=='n'){Array.from(c.children).forEach(e=>e.remove());c.removeAttribute('t');const v=doc.createElementNS(NS,'v');v.textContent=x;c.appendChild(v)}
+      const k=dau?(t.chinh||COT_THEM.includes(t.ten)?'dauC':'dau'):x&&o.luuY&&o.luuY(t.ten,x)?'luuY':moi?(t.chinh||t.ten==='SO VOI DAU THANG'?'moiC':'moi'):t.chinh?'chinh':'thuong';
+      c.setAttribute('s',K.kieu(c.getAttribute('s'),k,!!t.tien));
+      if(!dau)t.rong=Math.max(t.rong,t.tien?x.length+Math.floor(x.length/3):x.length);
+    }
+    r.el.removeAttribute('spans');if(dau){r.el.setAttribute('ht','32');r.el.setAttribute('customHeight','1')}
+  }
+  // độ rộng cột theo nội dung, giữ nguyên cột đang ẩn và cột ngoài bảng
+  const goc=doc.documentElement,sd=doc.getElementsByTagName('sheetData')[0];let ce=doc.getElementsByTagName('cols')[0];const cu={};
+  if(ce)for(const c of kids(ce,'col'))for(let i=+c.getAttribute('min')-1;i<Math.min(+c.getAttribute('max'),c1+30);i++)cu[i]=c;
+  const moiC=doc.createElementNS(NS,'cols');
+  for(let i=0;i<c1+30;i++){const c=cu[i],t=T[i];if(!c&&!t)continue;const e=doc.createElementNS(NS,'col');if(c)for(const a of Array.from(c.attributes))e.setAttribute(a.name,a.value);
+    e.setAttribute('min',i+1);e.setAttribute('max',i+1);if(t){e.setAttribute('width',Math.min(48,Math.max(t.tien?14:7,t.rong+3)));e.setAttribute('customWidth','1')}moiC.appendChild(e)}
+  if(ce)goc.replaceChild(moiC,ce);else goc.insertBefore(moiC,sd);
+  // cố định dòng tiêu đề
+  const sv=doc.getElementsByTagName('sheetView')[0];
+  if(sv){kids(sv,'pane').concat(kids(sv,'selection')).forEach(e=>e.remove());sv.removeAttribute('topLeftCell');const p=doc.createElementNS(NS,'pane');
+    for(const [a,v] of [['ySplit',hrNum],['topLeftCell','A'+(hrNum+1)],['activePane','bottomLeft'],['state','frozen']])p.setAttribute(a,v);sv.insertBefore(p,sv.firstChild)}
+  // nút lọc ở dòng tiêu đề
+  if(data.length){let af=kids(goc,'autoFilter')[0];
+    if(!af){af=doc.createElementNS(NS,'autoFilter');let sau=sd.nextElementSibling;while(sau&&['sheetCalcPr','sheetProtection','protectedRanges','scenarios'].includes(sau.localName))sau=sau.nextElementSibling;goc.insertBefore(af,sau)}
+    if(!af.children.length)af.setAttribute('ref',colLet(c0)+hrNum+':'+colLet(c1)+data[data.length-1].num)}
 }
 function cellText(c,ss){
   const t=c.getAttribute('t');
@@ -324,7 +380,7 @@ function ngayTao(file){
   const d=file.lastModified?new Date(file.lastModified):new Date();
   const p=n=>String(n).padStart(2,'0');return p(d.getDate())+p(d.getMonth()+1)+d.getFullYear();
 }
-const duoi=file=>(file.name.includes('_'+ngayTao(file))?'_PHAN_TICH':'_'+ngayTao(file))+'.xlsx';
+const duoi=file=>/_PHAN_TICH(\s*\(\d+\))?\.xls[xm]$/i.test(file.name)?'.xlsx':(file.name.includes('_'+ngayTao(file))?'_PHAN_TICH':'_'+ngayTao(file))+'.xlsx';
 const tenFile=s=>s.replace(/[\\/:*?"<>|\r\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90);
 async function xuLy(file){
   const out=$('#out');out.innerHTML='<div class="msg warn">Đang xử lý…</div>';
@@ -390,6 +446,8 @@ async function xuLy(file){
     let colsEl=s.doc.getElementsByTagName('cols')[0];
     if(!colsEl){colsEl=s.doc.createElementNS(NS,'cols');const sdel=s.doc.getElementsByTagName('sheetData')[0];sdel.parentNode.insertBefore(colsEl,sdel)}
     for(const [ci,w] of added){const c=s.doc.createElementNS(NS,'col');c.setAttribute('min',ci+1);c.setAttribute('max',ci+1);c.setAttribute('width',w);c.setAttribute('customWidth','1');colsEl.appendChild(c)}
+    const K=await taoKieu(book);
+    keBang(K,book,s,h.row.num,{luuY:(ten,x)=>(ten==='RA SOAT THONG TIN')||(ten==='TINH TRANG TO'&&x==='Chưa cho ra khỏi tổ')||(ten==='CANH BAO'&&cTH!=null)});if(K)K.luu();
     book.zip.file(s.path,new XMLSerializer().serializeToString(s.doc));
     const blob=await book.zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
     const name=(tenFile(title)||file.name.replace(/\.(xlsx|xlsm)$/i,''))+duoi(file);
@@ -476,6 +534,8 @@ function extractK(s,ss){
   return {name:s.name.trim().toUpperCase(),s,hr,data,rows};
 }
 function addColSheet(doc,rows,hdrRow,header,valFn,width){
+  const daCo=Object.entries(hdrRow.cells).filter(([,c])=>norm(c.text)===norm(header)).map(([i])=>+i);
+  if(daCo.length){for(const r of rows){if(r===hdrRow)continue;const v=valFn(r);if(v==null)continue;daCo.forEach(i=>setCell(doc,r.el,i,v,(r.cells[i]||{}).style,r.num))}return}
   let maxc=0;rows.forEach(r=>{if(r.maxc>maxc)maxc=r.maxc});
   const col=maxc+1;
   const hk=Object.keys(hdrRow.cells).map(Number);const hst=hdrRow.cells[Math.max(...hk)].style;
@@ -533,7 +593,7 @@ async function buildPhanTich(book,P,base,fileName){
   const fonts=g('fonts'),fills=g('fills'),borders=g('borders'),cx=g('cellXfs');
   if(!fonts||!fills||!borders||!cx)return false;
   let nf=g('numFmts');if(!nf){nf=sd.createElementNS(NS,'numFmts');sd.documentElement.insertBefore(nf,sd.documentElement.firstChild)}
-  for(const [id,code] of [['199','0.0%'],['198','#,##0;-#,##0;"–"']]){const e=sd.createElementNS(NS,'numFmt');e.setAttribute('numFmtId',id);e.setAttribute('formatCode',code);nf.appendChild(e)}nf.setAttribute('count',nf.children.length);
+  for(const [id,code] of [['199','0.0%'],['198','#,##0;-#,##0;"–"']]){const e=Array.from(nf.children).find(x=>x.getAttribute('numFmtId')===id)||sd.createElementNS(NS,'numFmt');e.setAttribute('numFmtId',id);e.setAttribute('formatCode',code);nf.appendChild(e)}nf.setAttribute('count',nf.children.length);
   const add=(par,xml)=>{const t=parse('<r xmlns="'+NS+'">'+xml+'</r>').documentElement.firstElementChild;par.appendChild(sd.importNode(t,true));par.setAttribute('count',par.children.length);return par.children.length-1};
   const f=(o)=>add(fonts,'<font>'+(o.b?'<b/>':'')+(o.i?'<i/>':'')+(o.u?'<u/>':'')+'<sz val="'+(o.z||11)+'"/><color rgb="FF'+(o.c||'1F2937')+'"/><name val="Calibri"/></font>');
   const F={n:f({}),b:f({b:1}),t:f({b:1,z:16,c:'1F4E78'}),h:f({b:1,c:'FFFFFF'}),s:f({b:1,z:12,c:'1F4E78'}),l:f({b:1,u:1,c:'0563C1'}),i:f({i:1,z:10,c:'595959'}),ok:f({c:'0A7A3D'}),moi:f({b:1,c:'B45309'})};
@@ -581,7 +641,7 @@ async function buildPhanTich(book,P,base,fileName){
   if(list.length)bars.push('H'+m0+':H'+now());
   put([{v:'Tổng',s:S.totx},{v:'',s:S.totx},...cot(T,true),...cbs.flatMap(c=>[{v:cb[c].fx,s:so[1].tot},{v:cb[c].con,s:so[0].tot},{v:cb[c].moi,s:so[0].tot}])],20);
   put([]);
-  put([{v:'Đầu tháng = Đã khắc phục + Còn tồn. Hiện tại = Còn tồn + Mới phát sinh. Tỷ lệ khắc phục = Đã khắc phục / Đầu tháng. Bấm mã lỗi để sang sheet chi tiết.',s:S.sub}],16);
+  put([{v:'Đầu tháng = Đã khắc phục + Còn tồn. Hiện tại = Còn tồn + Mới phát sinh. Tỷ lệ khắc phục = Đã khắc phục / Đầu tháng. Bấm mã lỗi để sang sheet chi tiết; ở đó dòng vàng là lỗi mới phát sinh.',s:S.sub}],16);
   // dựng XML
   const wCols=[9,46,11,12,11,11,11,13];
   const maxC=Math.max(...rows.map(r=>r.c.length),12);
@@ -595,6 +655,12 @@ async function buildPhanTich(book,P,base,fileName){
     sdx+='</row>'});
   const hl=links.map(([ref,k])=>'<hyperlink ref="'+ref+'" location="\''+k+'\'!A1" display="'+k+'"/>').join('');
   const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="'+NS+'" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><tabColor rgb="FF1F4E78"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+colLet(maxC-1)+rows.length+'"/><sheetViews><sheetView showGridLines="0" workbookViewId="0"><pane xSplit="2" topLeftCell="C1" activePane="topRight" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+colsX+'</cols><sheetData>'+sdx+'</sheetData>'+(merges.length?'<mergeCells count="'+merges.length+'">'+merges.map(m=>'<mergeCell ref="'+m+'"/>').join('')+'</mergeCells>':'')+bars.map((q,i)=>'<conditionalFormatting sqref="'+q+'"><cfRule type="dataBar" priority="'+(i+1)+'"><dataBar><cfvo type="num" val="0"/><cfvo type="num" val="1"/><color rgb="FFA9D8B8"/></dataBar></cfRule></conditionalFormatting>').join('')+(hl?'<hyperlinks>'+hl+'</hyperlinks>':'')+'<pageMargins left="0.5" right="0.5" top="0.6" bottom="0.6" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>';
+  const cuPT=book.list.filter(x=>/^PHAN_TICH\d*$/i.test(x.name.trim()));
+  if(cuPT.length){       // file đã có PHAN_TICH: thay nội dung tại chỗ; bản trùng tên (do lần xử lý trước) đổi tên để Excel mở được
+    book.zip.file(cuPT[0].path,xml);const wd=parse(await wf.async('string'));let n=0;
+    for(const e of Array.from(wd.getElementsByTagName('sheet')))if(/^PHAN_TICH\d*$/i.test(e.getAttribute('name').trim())){e.setAttribute('name',n?'PHAN_TICH_CU'+(n>1?n:''):'PHAN_TICH');n++}
+    book.zip.file('xl/workbook.xml',new XMLSerializer().serializeToString(wd));book.zip.file('xl/styles.xml',new XMLSerializer().serializeToString(sd));return true;
+  }
   // đăng ký sheet
   let nn=1;while(book.zip.file('xl/worksheets/sheet'+nn+'.xml'))nn++;
   const path='xl/worksheets/sheet'+nn+'.xml';book.zip.file(path,xml);
@@ -630,21 +696,21 @@ async function xuLySaiSot(file,book,out){
   if(thRows)for(const r of thRows){const a=(r.cells[0]||{}).text,b=(r.cells[1]||{}).text;if(a&&/^K\d{2}[A-Z]?$/i.test(a.trim()))tenCT[a.trim().toUpperCase()]=b||''}
   const lc=ld('tc_base',null),ten=new Map();   // tên KH chỉ lấy từ bản mốc trên máy này
   if(base.v===2&&lc&&lc.file===base.file&&lc.saved===base.saved)for(const l of Object.values(lc.sheets))for(const it of l)ten.set(await bam(it[0]),[it[0].split('|')[0],it[1]]);
-  const stats={};const seen=new Set();const ixc=buildIdx();let cbOk=0,cbBad=0;const skipped=[];const Y=await makeYellow(book);
+  const stats={};const seen=new Set();const ixc=buildIdx();let cbOk=0,cbBad=0;const skipped=[];const K=await taoKieu(book);
   for(const s of book.list){
     if(!isK(s))continue;const ex=extractK(s,book.ss);if(!ex){skipped.push(String(s.name).trim().toUpperCase());continue}seen.add(ex.name);
     if(base.v===2)await Promise.all(ex.data.map(async d=>{d.key=await bam(d.key)}));
     const byRow=new Map(ex.data.map(d=>[d.r,d]));
     const bl=base.sheets[ex.name]||[];const bset=new Map(bl);const cset=new Set(ex.data.map(d=>d.key));
-    let con=0,moi=0;const moiRows=[];
+    let con=0,moi=0;const moiRows=new Set();
     const cbRow=new Map(),moiBy={};
     addColSheet(s.doc,ex.rows,ex.hr,'Cán bộ tín dụng phụ trách',r=>{
       const d=byRow.get(r);if(!d)return null;
       const cb=ixc.cb.get(xaKey(d.xa));if(cb)cbOk++;else cbBad++;cbRow.set(r,cb||'Chưa khai báo xã');return cb||'Chưa khai báo xã'},30);
     addColSheet(s.doc,ex.rows,ex.hr,'So với đầu tháng',r=>{
       const d=byRow.get(r);if(!d)return null;
-      if(bset.has(d.key)){con++;return 'Chưa khắc phục'}moi++;moiRows.push(r.el);const cbn=cbRow.get(r)||'Chưa khai báo xã';moiBy[cbn]=(moiBy[cbn]||0)+1;return 'Mới phát sinh'},24);
-    if(Y)moiRows.forEach(el=>Y.row(el));
+      if(bset.has(d.key)){con++;return 'Chưa khắc phục'}moi++;moiRows.add(r.num);const cbn=cbRow.get(r)||'Chưa khai báo xã';moiBy[cbn]=(moiBy[cbn]||0)+1;return 'Mới phát sinh'},24);
+    keBang(K,book,s,ex.hr.num,{moi:moiRows});
     const fixed=bl.filter(([k])=>!cset.has(k));
     const nowBy={};for(const v of cbRow.values())nowBy[v]=(nowBy[v]||0)+1;
     stats[ex.name]={dau:bl.length,con,moi,fixed,nay:ex.data.length,tieuDe:tieuDe(ex.rows,ex.hr),moiBy,nowBy,fixedBy:fixBy(fixed,ixc)};
@@ -680,10 +746,10 @@ async function xuLySaiSot(file,book,out){
         const a=((r.cells[0]||{}).text||'').trim().toUpperCase();const st=stats[a];if(!st||r.num<=hr.num)return null;
         const dv0=((r.cells[2]||{}).text||'').trim();const dv=dv0.toLowerCase()==='món'?'món':(dv0||'KH');
         return cbTxt(st.fixedBy,dv)},48);
-      if(Y)for(const r of thRows){if(r.num<=hr.num)continue;const a=((r.cells[0]||{}).text||'').trim().toUpperCase();if(stats[a]&&stats[a].moi>0)Y.row(r.el)}
+      keBang(K,book,thSheet,hr.num,{moi:new Set(thRows.filter(r=>{const a=((r.cells[0]||{}).text||'').trim().toUpperCase();return r.num>hr.num&&stats[a]&&stats[a].moi>0}).map(r=>r.num))});
       book.zip.file(thSheet.path,new XMLSerializer().serializeToString(thSheet.doc))}
   }
-  if(Y)Y.save();
+  if(K)K.luu();
   const P=tongHop(stats,tenCT);let ptOk=false;try{ptOk=await buildPhanTich(book,P,base,file.name)}catch(e){console.error('PHAN_TICH',e)}
   const blob=await book.zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
   const title=thRows?tieuDe(thRows,{num:99}):'';
