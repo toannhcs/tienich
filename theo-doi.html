@@ -384,7 +384,7 @@ function veCong(tin){
     +'<input type="text" autocomplete="username" value="so-theo-doi" hidden><label>Mật khẩu<input type="password" id="mk" required autocomplete="'+(co?'current-password':'new-password')+'"></label>'
     +(co?'':'<label>Nhập lại mật khẩu<input type="password" id="mk2" required autocomplete="new-password"></label><p class="small">Ít nhất 8 ký tự. Không có cách lấy lại mật khẩu: quên là phải lập sổ mới và nạp lại các file.</p>')
     +'<button class="btn pri" id="vao">'+(co?'Mở sổ':'Tạo sổ')+'</button><div id="tinDN" aria-live="polite">'+(tin||'')+'</div>'
-    +'<label class="small">Có bản sao lưu? <input type="file" id="fSL" accept=".json"></label></form>';
+    +'<label class="small">Có bản sao lưu? <input type="file" id="fSL" accept=".json"></label><p style="margin:16px 0 0"><a class="lk" href="them-cot.html">← Về trang xử lý file</a></p></form>';
   $('#mk').focus();
   $('#fSL').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)await napSaoLuu(f)};
   $('#fDN').onsubmit=async e=>{e.preventDefault();const mk=$('#mk').value,n=t=>$('#tinDN').innerHTML='<div class="msg bad">'+t+'</div>',nut=$('#vao');
@@ -485,7 +485,7 @@ const oL=(v,cb,st,c,ma)=>'<td class="n '+(v?c||'':'z')+'">'+(v?'<button class="l
 const tenThang=k=>{const n=ngaySo(ngayTen(k));if(!n)return k;const d=n.slice(8)>'15'?new Date(Date.UTC(+n.slice(0,4),+n.slice(5,7),1)):new Date(n);return 'Tháng '+(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()};
 function vaoSo(){
   $('#cong').hidden=true;$('#cong').innerHTML='';const o=$('#app');o.hidden=false;const l=Object.keys(ST.thang);THANG=BASE&&ST.thang[BASE.file]?BASE.file:l.sort((a,b)=>ngaySo(ngayTen(b)).localeCompare(ngaySo(ngayTen(a))))[0]||(BASE?BASE.file:'');
-  o.innerHTML='<header class="top"><div><h1>Theo dõi lỗi và chấm điểm cán bộ</h1><p class="sub" id="tomTat"></p></div><div class="row"><select id="chonT" aria-label="Tháng"></select><button class="btn" id="khoaLai">Khóa sổ</button></div></header>'
+  o.innerHTML='<header class="top"><div><h1>Theo dõi lỗi và chấm điểm cán bộ</h1><p class="sub" id="tomTat"></p></div><div class="row"><a class="btn" href="them-cot.html">← Xử lý file</a><select id="chonT" aria-label="Tháng"></select><button class="btn" id="khoaLai">Khóa sổ</button></div></header>'
     +'<div class="row thanh"><button class="btn" id="nap">Nạp file cảnh báo</button><input type="file" id="fNap" accept=".xlsx,.xlsm" multiple hidden><button class="btn pri" id="xuat">Xuất file tháng</button><span class="small">Có thể kéo nhiều file các ngày vào trang này. File chỉ được đọc trên máy anh.</span></div><div id="bao" aria-live="polite"></div>'
     +'<div class="tabs" role="tablist">'+TABS.map(t=>'<button role="tab" data-t="'+t[0]+'">'+t[1]+'</button>').join('')+'</div><div id="noi" class="card pad"></div>';
   $('#khoaLai').onclick=()=>khoa();$('#nap').onclick=()=>$('#fNap').click();$('#fNap').onchange=e=>{const l=[...e.target.files];e.target.value='';if(l.length)napNhieu(l)};
