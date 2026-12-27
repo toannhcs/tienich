@@ -42,6 +42,7 @@ th.n{white-space:normal}.g{border-left:1px solid var(--line)}
 tr.tot td{background:var(--head);font-weight:700}
 .rate i{display:block;width:88px;height:5px;margin:3px 0 0 auto;border-radius:3px;background:var(--line)}.rate i u{display:block;height:100%;border-radius:3px;background:var(--ok)}
 input[type=text]{width:100%;min-height:38px;font:inherit;padding:5px 8px;border:1px solid var(--line2);border-radius:6px;background:var(--inputbg);color:var(--text)}
+input[type=date]{font:inherit;min-height:34px;padding:3px 8px;margin-left:6px;border:1px solid var(--line2);border-radius:6px;background:var(--inputbg);color:var(--text)}
 input[type=file]{font:inherit;max-width:100%;color:var(--text)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .set details{border-bottom:1px solid var(--line)}.set details:last-child{border-bottom:0}
@@ -520,7 +521,7 @@ function bangSaiSot(P){
   const dong=(d,cb,ma)=>so(d.dau)+so(d.fx,'c-ok')+soL(d.con,'',cb,ma,'cu')+soL(d.moi,'c-new',cb,ma,'moi')+soL(d.hn,'st',cb,ma,'')+oTG(d)+tyLe(d.dau?d.fx/d.dau:null);
   const no=d=>'<td class="n g">'+num(d.duNo.kh)+'</td>'+so(Math.round(d.duNo.no/1e6));
   const dau=h('Đầu tháng')+h('Đã khắc phục')+h('Còn tồn')+h('Mới')+h('Hiện tại')+h('Tăng/giảm')+h('Tỷ lệ khắc phục');
-  x+='<h3>Theo cán bộ</h3><div class="scroll"><table><tr><th>Cán bộ</th>'+dau+h('Số khách có lỗi',' g')+h('Dư nợ liên quan (triệu đồng)')+'<th class="g">Gửi cán bộ</th></tr>'
+  x+='<div class="top" style="margin:20px 0 6px"><h3 style="margin:0">Theo cán bộ</h3><label class="small">Hạn xử lý ghi trong tin nhắn <input type="date" id="han"></label></div><div class="scroll"><table><tr><th>Cán bộ</th>'+dau+h('Số khách có lỗi',' g')+h('Dư nợ liên quan (triệu đồng)')+'<th class="g">Gửi cán bộ</th></tr>'
     +P.cbs.map(c=>'<tr><td>'+esc(c)+'</td>'+dong(P.cb[c],c)+no(P.cb[c])+'<td class="g">'+(P.cb[c].hn?'<div class="row"><button class="btn nho" data-tai="'+esc(c)+'">Tải file</button><button class="btn nho" data-tin="'+esc(c)+'">Chép tin nhắn</button></div>':'<span class="z">Hết lỗi</span>')+'</td></tr>').join('')
     +'<tr class="tot"><td>Toàn đơn vị</td>'+dong(t)+no(t)+'<td class="g"></td></tr></table></div><div id="guiRes" aria-live="polite"></div>';
   const op=(v,t)=>'<option value="'+esc(v)+'">'+esc(t)+'</option>';
@@ -542,7 +543,7 @@ function noiDanhSach(goc,P,ds,ctx){
       :'<div class="msg '+(st.value==='moi'?'ok':'warn')+'">'+(st.value==='moi'?'Không có lỗi mới':'Không có lỗi nào')+(cb.value||ma.value?' với bộ lọc đang chọn':'')+'.</div>';
     const b=q('#ctThem');if(b)b.onclick=()=>{toi+=500;ve()}};
   for(const e of [st,cb,ma])e.onchange=()=>{toi=200;ve()};
-  st.value=P.T.moi?'moi':'';ve();
+  st.value=P.T.moi?'moi':'';ve();q('#han').onchange=()=>{q('#guiRes').innerHTML=''};     // đổi hạn thì bỏ tin cũ để không gửi nhầm
   goc.addEventListener('click',async ev=>{
     const b=ev.target.closest('[data-loc],[data-tai],[data-tin]');if(!b)return;const kq=q('#guiRes');
     if(b.dataset.loc!=null){const p=b.dataset.loc.split('|');cb.value=p[0];ma.value=p[1];st.value=p[2];toi=200;ve();q('#hCT').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
@@ -551,21 +552,37 @@ function noiDanhSach(goc,P,ds,ctx){
         kq.innerHTML='<div class="msg ok">Đã tạo file '+esc(f.ten)+'. File có đủ CCCD, số điện thoại và dư nợ, chỉ gửi đúng cán bộ '+esc(c)+'.</div>'}
       catch(e){console.error('FILE_CAN_BO',e);kq.innerHTML='<div class="msg bad">Chưa tạo được file của '+esc(c)+': '+esc(e.message||e)+'</div>'}
       b.disabled=false;return}
-    const c=b.dataset.tin,t=tinCanBo(c,P,ds,ctx);let ok=true;
-    kq.innerHTML='<div id="tinMsg"></div><textarea id="tin" readonly aria-label="Tin nhắn gửi '+esc(c)+'"></textarea>';q('#tin').value=t;
-    try{await navigator.clipboard.writeText(t)}catch(e){q('#tin').select();ok=document.execCommand('copy')}
-    q('#tinMsg').innerHTML=ok?'<div class="msg ok">Đã chép tin nhắn gửi '+esc(c)+'. Mở Zalo của cán bộ, bấm Ctrl+V rồi gửi kèm file.</div>':'<div class="msg warn">Trình duyệt không cho chép tự động. Bấm vào ô dưới, Ctrl+A rồi Ctrl+C.</div>';
+    const c=b.dataset.tin,han=q('#han').value.split('-');
+    kq.innerHTML='<div id="tinMsg"></div><textarea id="tin" aria-label="Tin nhắn gửi '+esc(c)+'"></textarea><p><button class="btn nho" id="chepLai">Chép lại sau khi sửa</button></p>';q('#tin').value=tinCanBo(c,P,ds,ctx,han.length===3?han[2]+'/'+han[1]:'');
+    const chep=async()=>{let ok=true;const o=q('#tin');try{await navigator.clipboard.writeText(o.value)}catch(e){o.select();ok=document.execCommand('copy')}
+      q('#tinMsg').innerHTML=ok?'<div class="msg ok">Đã chép tin nhắn gửi '+esc(c)+'. Mở Zalo của cán bộ, bấm Ctrl+V rồi gửi kèm file.</div>':'<div class="msg warn">Trình duyệt không cho chép tự động. Bấm vào ô dưới, Ctrl+A rồi Ctrl+C.</div>'};
+    q('#chepLai').onclick=chep;await chep();
   });
 }
 /* ---------- phần gửi riêng từng cán bộ: tin nhắn và file Excel chỉ có lỗi của người đó ---------- */
 const ngayTen=n=>{const m=/(?:^|_|\D)(\d{2})(\d{2})(20\d{2})(?!\d)/.exec(n||'');return m?m[1]+'/'+m[2]+'/'+m[3]:''};
-function tinCanBo(c,P,ds,ctx){
-  const d=P.cb[c],moi=ds.filter(x=>x.cb===c&&x.moi).sort((a,b)=>a.ma.localeCompare(b.ma)||a.r-b.r),n=[];
-  n.push('CẢNH BÁO SAI SÓT TÍN DỤNG – '+c,(ctx.ngay?'Số liệu ngày '+ctx.ngay:'File '+ctx.file)+(ctx.moc?', so với đầu tháng (file '+ctx.moc+')':', so với đầu tháng'),'');
-  n.push('Hiện có: '+num(d.hn)+' lỗi ('+tangGiam(chenh(d))+' so với đầu tháng)','Đầu tháng: '+num(d.dau),'Đã khắc phục: '+num(d.fx)+(d.dau?' ('+phan(d.fx/d.dau)+')':''),'Lỗi cũ chưa sửa: '+num(d.con),'Lỗi mới: '+num(d.moi));
-  if(moi.length){n.push('','LỖI MỚI, XỬ LÝ TRƯỚC');moi.slice(0,30).forEach((x,i)=>n.push((i+1)+'. '+x.ma+' – '+x.ten+' (mã KH '+x.mk+')'+(x.to?', '+x.to:'')+(x.xa?', '+x.xa:'')+': '+(x.ctl||x.nd).replace(/\d{8,}/g,m=>'•••'+m.slice(-4))));if(moi.length>30)n.push('... và '+num(moi.length-30)+' lỗi mới khác, xem trong file.')}
-  const cu=P.list.filter(r=>r.cb[c].con);if(cu.length){n.push('','LỖI CŨ CHƯA SỬA');cu.forEach(r=>n.push('- '+r.k+' – '+r.ten+': '+num(r.cb[c].con)))}
-  n.push('','Thông tin đầy đủ từng khách hàng ở file gửi kèm.');return n.join('\n');
+/* Lỗi nói gọn cho tin nhắn: không kèm số CCCD, số khế ước; chỉ nêu số chữ số đang ghi */
+function loiNgan(d){
+  const p=d.ctl.split('; '),dai=(/đang ghi: \d+ (\(\d+ số\))/.exec(d.ctl)||[])[1];
+  let t=p.filter(x=>!/^(CCCD đang ghi|năm sinh|giới tính|Tên NTK|quan hệ|CCCD NTK đang ghi|Số khế ước|Số TK): /.test(x)).join(', ')||d.nd;
+  if(/^SAI DINH DANG CCCD/.test(norm(t)))t='CCCD người thừa kế sai định dạng';
+  t=t.replace(/^Thieu /,'Thiếu ');if(d.ma==='K15')t='vừa là người ủy quyền vừa vay vốn';
+  if(dai&&/CCCD/.test(t)&&['K05','K06'].includes(d.ma))t+=' '+dai;
+  t=t.replace(/\d{8,}/g,m=>'•••'+m.slice(-4));
+  return /^[A-ZĐ][a-zà-ỹ]/.test(t)?t[0].toLowerCase()+t.slice(1):t;
+}
+/* Tin trọng tâm: tình hình một dòng, lỗi mới từng khách (tối đa 5), lỗi cũ một dòng, hạn */
+function tinCanBo(c,P,ds,ctx,han){
+  const d=P.cb[c],cua=ds.filter(x=>x.cb===c),n=[c+' – sai sót đến '+(ctx.ngay?ctx.ngay.slice(0,5):ctx.file),'Còn '+num(d.hn)+' lỗi'+(d.dau?', đã sửa '+num(d.fx)+'/'+num(d.dau)+' lỗi đầu tháng ('+Math.round(d.fx/d.dau*100)+'%)':'')+'.'];
+  const kh=new Map();cua.filter(x=>x.moi).sort((a,b)=>a.ma.localeCompare(b.ma)||a.r-b.r).forEach(x=>{const k=x.mk+'|'+x.ten;if(!kh.has(k))kh.set(k,[]);kh.get(k).push(x)});
+  const l=[...kh.values()];
+  if(l.length){n.push('','CẦN SỬA NGAY '+num(d.moi)+' LỖI MỚI'+(l.length<d.moi?' ('+num(l.length)+' khách)':'')+':');
+    l.slice(0,5).forEach((x,i)=>n.push((i+1)+'. '+x[0].ten+' (mã '+x[0].mk+')'+(x[0].xa?', '+x[0].xa.replace(/^xã\s+/i,''):'')+' – '+[...new Set(x.map(loiNgan))].join('; ')));
+    const con=l.slice(5).reduce((a,x)=>a+x.length,0);if(con)n.push('Còn '+num(con)+' lỗi mới khác trong file.')}
+  if(d.con){const r=P.list.filter(x=>x.cb[c].con).sort((a,b)=>b.cb[c].con-a.cb[c].con)[0],m={};cua.filter(x=>!x.moi&&x.ma===r.k).forEach(x=>{const t=loiNgan(x).replace(/ \(\d+ số\)$/,'');m[t]=(m[t]||0)+1});
+    const t=(Object.entries(m).sort((a,b)=>b[1]-a[1])[0]||[r.ten])[0];
+    n.push('','LỖI CŨ: còn '+num(d.con)+(r.cb[c].con<d.con?', nhiều nhất '+r.k+' '+t+' ('+num(r.cb[c].con)+')':', đều là '+r.k+' '+t)+'.')}
+  n.push('',(han?'Hạn xử lý: '+han+'. ':'')+'Chi tiết trong file kèm.');return n.join('\n');
 }
 /* File gửi cán bộ giữ đủ cột của file gốc để sửa được lỗi, chỉ bỏ cột kỹ thuật */
 const COT_BO=/^(STT|DEM|MAPGD|PGD|TENPGD|DONVI|MAXA|KH MADP|KU MADP|NGAYBC|NGAY SO LIEU)$/;
@@ -942,7 +959,7 @@ async function xuLySaiSot(file,book,out){
    +(ptOk?'':'<div class="msg warn">Chưa tạo được sheet PHAN_TICH trong file tải về. Các cột cán bộ và so với đầu tháng vẫn đủ.</div>')
    +(skipped.length?'<div class="msg warn"><b>Chưa phân tích được sheet '+esc(skipped.join(', '))+'</b> vì không thấy cột mã khách hàng hoặc mã tổ. Các sheet này giữ nguyên trong file.</div>':'')
    +bangSaiSot(P)+(ds?'<h3>Danh sách đã khắc phục</h3>'+ds:'')
-   +'<p class="small">Lỗi được coi là còn tồn khi cùng mã khách hàng (K04, K08, K14, K18, K21 xét thêm số khế ước, số tài khoản hoặc CCCD người ủy quyền) vẫn còn trong file hiện tại. File gửi cán bộ có đủ thông tin khách hàng để sửa lỗi; tin nhắn thì che bớt số CCCD và số tài khoản.</p></section>';
+   +'<p class="small">Lỗi được coi là còn tồn khi cùng mã khách hàng (K04, K08, K14, K18, K21 xét thêm số khế ước, số tài khoản hoặc CCCD người ủy quyền) vẫn còn trong file hiện tại. File gửi cán bộ có đủ thông tin khách hàng để sửa lỗi; tin nhắn không kèm số CCCD, số khế ước và dư nợ.</p></section>';
   noiDanhSach(out.firstElementChild,P,dsCT,{file:file.name,ngay:ngayTen(file.name),moc:ngayTen(base.file),mocFile:base.file});
 }
 $('#fileBase').onchange=async e=>{const f=e.target.files[0];if(!f)return;await luuMoc(f,$('#outBase'));e.target.value=''};
