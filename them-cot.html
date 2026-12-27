@@ -221,7 +221,7 @@ async function taoKieu(book){
   const vien=them(bo,xml('<border>'+['left','right','top','bottom'].map(canh).join('')+'<diagonal/></border>'));
   // dau/dauC: tiêu đề thường/cột chính; chinh: cột chính; moi/moiC: dòng mới phát sinh, ô thường/cột chính; luuY: ô cần chú ý
   const N={dau:nen('5B7083'),dauC:nen('1F4E78'),chinh:nen('EAF2FA'),moi:nen('FFF8DC'),moiC:nen('FFD966'),luuY:nen('FFD966')};
-  const chuDau=them(fo,xml('<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>')),dam={},nho={};
+  const lienKet=them(fo,xml('<font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font>')),chuDau=them(fo,xml('<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>')),dam={},nho={};
   const chuDam=id=>{if(dam[id]!=null)return dam[id];const x=fo.children[id].cloneNode(true);kids(x,'b').concat(kids(x,'color')).forEach(e=>e.remove());
     x.insertBefore(doc.createElementNS(NS,'b'),x.firstChild);const m=doc.createElementNS(NS,'color');m.setAttribute('rgb','FF7A2E00');const sz=kids(x,'sz')[0];x.insertBefore(m,sz?sz.nextSibling:null);return dam[id]=them(fo,x)};
   return {
@@ -230,6 +230,7 @@ async function taoKieu(book){
       const x=(cx.children[sid]||cx.children[0]).cloneNode(true),dau=k==='dau'||k==='dauC';
       x.setAttribute('borderId',vien);x.setAttribute('applyBorder','1');x.setAttribute('fillId',N[k]==null?0:N[k]);x.setAttribute('applyFill','1');
       if(dau||k==='moiC'||k==='luuY'){x.setAttribute('fontId',dau?chuDau:chuDam(+x.getAttribute('fontId')||0));x.setAttribute('applyFont','1')}
+      if(k==='lk'){x.setAttribute('fontId',lienKet);x.setAttribute('applyFont','1')}
       if(tien&&!dau){x.setAttribute('numFmtId','3');x.setAttribute('applyNumberFormat','1')}
       kids(x,'alignment').forEach(e=>e.remove());
       const a=doc.createElementNS(NS,'alignment');a.setAttribute('vertical','center');if(dau){a.setAttribute('horizontal','center');a.setAttribute('wrapText','1')}else if(tien)a.setAttribute('horizontal','right');
@@ -238,7 +239,7 @@ async function taoKieu(book){
     luu(){book.zip.file('xl/styles.xml',new XMLSerializer().serializeToString(doc))}
   };
 }
-/* o.moi: tập số dòng mới phát sinh; o.luuY(tên cột, chữ trong ô): ô cần chú ý; o.toi_thieu: độ rộng tối thiểu */
+/* o.moi: tập số dòng mới phát sinh; o.luuY(tên cột, chữ trong ô): ô cần chú ý; o.lk: tên cột chứa liên kết */
 function keBang(K,book,s,hrNum,o){
   const doc=s.doc,rows=readRows(doc,book.ss),hr=rows.find(r=>r.num===hrNum);if(!K||!hr)return;
   const cot=Object.entries(hr.cells).filter(([,c])=>String(c.text).trim()).map(([i,c])=>({i:+i,ten:norm(c.text),chu:String(c.text).trim()})).sort((a,b)=>a.i-b.i);if(!cot.length)return;
@@ -257,7 +258,7 @@ function keBang(K,book,s,hrNum,o){
         const sau=truoc||kids(r.el,'c').find(x=>colIdx(/^[A-Z]+/.exec(x.getAttribute('r'))[0])>i)||null;r.el.insertBefore(c,sau)}
       truoc=c;const t=T[i],x=String((r.cells[i]||{}).text||'').trim();
       if(t.tien&&!dau&&x&&(c.getAttribute('t')||'n')!=='n'){Array.from(c.children).forEach(e=>e.remove());c.removeAttribute('t');const v=doc.createElementNS(NS,'v');v.textContent=x;c.appendChild(v)}
-      const k=dau?(t.chinh||COT_THEM.includes(t.ten)?'dauC':'dau'):x&&o.luuY&&o.luuY(t.ten,x)?'luuY':moi?(t.chinh||t.ten==='SO VOI DAU THANG'?'moiC':'moi'):t.chinh?'chinh':'thuong';
+      const k=!dau&&o.lk===t.ten?'lk':dau?(t.chinh||COT_THEM.includes(t.ten)?'dauC':'dau'):x&&o.luuY&&o.luuY(t.ten,x)?'luuY':moi?(t.chinh||t.ten==='SO VOI DAU THANG'?'moiC':'moi'):t.chinh?'chinh':'thuong';
       c.setAttribute('s',K.kieu(c.getAttribute('s'),k,!!t.tien));
       if(!dau)t.rong=Math.max(t.rong,t.tien?x.length+Math.floor(x.length/3):x.length);
     }
@@ -583,6 +584,40 @@ async function luuMoc(file,box){
 }
 const fixBy=(list,ixc)=>{const m={};for(const it of list){const cb=it[2]===undefined?'Chưa rõ (hãy nạp lại mốc)':(ixc.cb.get(xaKey(it[2]))||'Chưa khai báo xã');m[cb]=(m[cb]||0)+1}return m};
 const cbTxt=(m,dv)=>{const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([k,v])=>k+' '+v+' '+dv).join(' · '):'Không có'};
+/* ---------- sheet LOI_MOI: mọi lỗi mới phát sinh của các mã, gom một bảng, xếp theo cán bộ ---------- */
+const VT={tt:/^((TO )?TEN ?(TT|TO)|(TEN )?TO TRUONG)$/,ct:/^((KU )?CHTRINH|(TEN )?CHUONG TRINH( VAY)?)$/,dn:/^DU ?NO$/};
+function cotCua(hr){const r={};for(const [i,c] of Object.entries(hr.cells))for(const k in VT)if(r[k]==null&&VT[k].test(norm(c.text)))r[k]=+i;return r}
+async function themLoiMoi(book,K,ds,moc){
+  ds.sort((a,b)=>vi(a.cb,b.cb)||a.ma.localeCompare(b.ma)||a.xa.localeCompare(b.xa,'vi')||a.r-b.r);
+  const coCT=ds.some(d=>d.ct);
+  const cot=[['STT',(d,i)=>i+1],['Cán bộ tín dụng phụ trách',d=>d.cb],['Mã lỗi',d=>d.ma],['Nội dung cảnh báo',d=>d.nd],['Xã',d=>d.xa],['Tổ trưởng',d=>d.tt],['Mã KH',d=>d.mk],['Tên KH',d=>d.ten],
+    ...(coCT?[['Chương trình',d=>d.ct]]:[]),['Dư nợ',d=>d.dn!==''&&!isNaN(d.dn)?+d.dn:d.dn],['Vị trí',d=>d.ma+' dòng '+d.r]];
+  const doc=parse('<worksheet xmlns="'+NS+'"><sheetPr><tabColor rgb="FFFFC000"/><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:'+colLet(cot.length-1)+(3+ds.length)+'"/><sheetViews><sheetView workbookViewId="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><sheetData/></worksheet>');
+  const sd=doc.getElementsByTagName('sheetData')[0];
+  const dong=(n,l)=>{const r=doc.createElementNS(NS,'row');r.setAttribute('r',n);sd.appendChild(r);l.forEach((v,i)=>addCell(doc,r,i,v,null,n))};
+  dong(1,['LỖI MỚI PHÁT SINH SO VỚI ĐẦU THÁNG']);
+  dong(2,[(ds.length?num(ds.length)+' lỗi mới, xếp theo cán bộ. ':'Không có lỗi mới. ')+'Mốc đầu tháng: '+(moc||'')]);
+  dong(3,cot.map(c=>c[0]));ds.forEach((d,i)=>dong(4+i,cot.map(c=>c[1](d,i))));
+  const s={name:'LOI_MOI',doc};keBang(K,book,s,3,{lk:'VI TRI'});
+  if(ds.length){const h=doc.createElementNS(NS,'hyperlinks'),c=colLet(cot.length-1);
+    ds.forEach((d,i)=>{const e=doc.createElementNS(NS,'hyperlink');e.setAttribute('ref',c+(4+i));e.setAttribute('location',"'"+d.sheet.replace(/'/g,"''")+"'!A"+d.r);h.appendChild(e)});doc.documentElement.appendChild(h)}
+  const ps=doc.createElementNS(NS,'pageSetup');for(const [a,v] of [['paperSize','9'],['orientation','landscape'],['fitToHeight','0']])ps.setAttribute(a,v);doc.documentElement.appendChild(ps);   // in A4 ngang, vừa bề rộng
+  const xml=new XMLSerializer().serializeToString(doc),cu=book.list.find(x=>x.name.trim().toUpperCase()==='LOI_MOI');
+  if(cu){cu.doc=doc;book.zip.file(cu.path,xml);return}
+  // đăng ký sheet mới
+  const doi=async(p,fn)=>{const d=parse(await book.zip.file(p).async('string'));const r=fn(d);book.zip.file(p,new XMLSerializer().serializeToString(d));return r};
+  let n=1;while(book.zip.file('xl/worksheets/sheet'+n+'.xml'))n++;const path='xl/worksheets/sheet'+n+'.xml';book.zip.file(path,xml);
+  const RNS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  const id=await doi('xl/_rels/workbook.xml.rels',d=>{const ids=new Set(Array.from(d.getElementsByTagName('Relationship')).map(e=>e.getAttribute('Id')));let i=1;while(ids.has('rId'+i))i++;
+    const e=d.createElementNS(d.documentElement.namespaceURI,'Relationship');e.setAttribute('Id','rId'+i);e.setAttribute('Type',RNS+'/worksheet');e.setAttribute('Target','worksheets/sheet'+n+'.xml');d.documentElement.appendChild(e);return 'rId'+i});
+  await doi('[Content_Types].xml',d=>{const e=d.createElementNS(d.documentElement.namespaceURI,'Override');e.setAttribute('PartName','/'+path);e.setAttribute('ContentType','application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml');d.documentElement.appendChild(e)});
+  await doi('xl/workbook.xml',d=>{const sh=d.getElementsByTagName('sheets')[0],l=Array.from(sh.children);
+    const e=d.createElementNS(NS,'sheet');e.setAttribute('name','LOI_MOI');e.setAttribute('sheetId',Math.max(0,...l.map(x=>+x.getAttribute('sheetId')||0))+1);e.setAttributeNS(RNS,'r:id',id);
+    // defined name theo vị trí sheet: thêm vào cuối để không lệch; còn lại đứng ngay sau PHAN_TICH
+    const pt=l.find(x=>x.getAttribute('name')==='PHAN_TICH');
+    if(Array.from(d.getElementsByTagName('definedName')).some(x=>x.getAttribute('localSheetId')!=null))sh.appendChild(e);else sh.insertBefore(e,pt?pt.nextSibling:sh.firstChild)});
+}
+
 /* ---------- sheet PHAN_TICH: bảng phân tích tổng thể ---------- */
 const TEN_FB={K06:'CCCD người ủy quyền sai định dạng',K15:'Khách hàng vừa ủy quyền vừa vay vốn (trùng tên, trùng CCCD)',K16A:'Người ủy quyền và người được ủy quyền cùng vay vốn',K16B:'Người ủy quyền và người được ủy quyền cùng vay vốn (GQVL, SXKD)',K19:'Địa chỉ khách hàng khác địa chỉ tổ trưởng',K01:'Tổ không có dư nợ hoặc dư tiết kiệm cần đóng tổ',K04:'KH hết hạn CCCD tại thời điểm có phát sinh giao dịch',K05:'KH sai định dạng CCCD; sai logic so với năm sinh/giới tính',K07:'Không còn làm tổ trưởng nhưng TK 104 chưa đóng',K08:'KH có nhiều tài khoản tiền gửi tổ viên 105',K09:'KH vay vốn nhưng không có TK 105 hoặc chưa gán mã tổ',K14:'KH thuộc đối tượng cán bộ, công chức… vay NOXH nhưng có dư nợ GQVL/HCN/HMTN',K17:'Đăng ký thiếu thông tin người ủy quyền',K17B:'Đăng ký thiếu thông tin người ủy quyền (GN từ 01/01/26)',K18:'Một người là người ủy quyền của nhiều hộ vay',K20:'Khách hàng cần thu thập số điện thoại',K21:'Khách hàng trùng số điện thoại'};
 async function buildPhanTich(book,P,base,fileName){
@@ -641,7 +676,7 @@ async function buildPhanTich(book,P,base,fileName){
   if(list.length)bars.push('H'+m0+':H'+now());
   put([{v:'Tổng',s:S.totx},{v:'',s:S.totx},...cot(T,true),...cbs.flatMap(c=>[{v:cb[c].fx,s:so[1].tot},{v:cb[c].con,s:so[0].tot},{v:cb[c].moi,s:so[0].tot}])],20);
   put([]);
-  put([{v:'Đầu tháng = Đã khắc phục + Còn tồn. Hiện tại = Còn tồn + Mới phát sinh. Tỷ lệ khắc phục = Đã khắc phục / Đầu tháng. Bấm mã lỗi để sang sheet chi tiết; ở đó dòng vàng là lỗi mới phát sinh.',s:S.sub}],16);
+  put([{v:'Đầu tháng = Đã khắc phục + Còn tồn. Hiện tại = Còn tồn + Mới phát sinh. Tỷ lệ khắc phục = Đã khắc phục / Đầu tháng. Bấm mã lỗi để sang sheet chi tiết; ở đó dòng vàng là lỗi mới phát sinh. Danh sách gộp ở sheet LOI_MOI.',s:S.sub}],16);
   // dựng XML
   const wCols=[9,46,11,12,11,11,11,13];
   const maxC=Math.max(...rows.map(r=>r.c.length),12);
@@ -696,20 +731,21 @@ async function xuLySaiSot(file,book,out){
   if(thRows)for(const r of thRows){const a=(r.cells[0]||{}).text,b=(r.cells[1]||{}).text;if(a&&/^K\d{2}[A-Z]?$/i.test(a.trim()))tenCT[a.trim().toUpperCase()]=b||''}
   const lc=ld('tc_base',null),ten=new Map();   // tên KH chỉ lấy từ bản mốc trên máy này
   if(base.v===2&&lc&&lc.file===base.file&&lc.saved===base.saved)for(const l of Object.values(lc.sheets))for(const it of l)ten.set(await bam(it[0]),[it[0].split('|')[0],it[1]]);
-  const stats={};const seen=new Set();const ixc=buildIdx();let cbOk=0,cbBad=0;const skipped=[];const K=await taoKieu(book);
+  const stats={};const seen=new Set();const ixc=buildIdx();let cbOk=0,cbBad=0;const skipped=[],dsMoi=[];const K=await taoKieu(book);
   for(const s of book.list){
     if(!isK(s))continue;const ex=extractK(s,book.ss);if(!ex){skipped.push(String(s.name).trim().toUpperCase());continue}seen.add(ex.name);
     if(base.v===2)await Promise.all(ex.data.map(async d=>{d.key=await bam(d.key)}));
     const byRow=new Map(ex.data.map(d=>[d.r,d]));
     const bl=base.sheets[ex.name]||[];const bset=new Map(bl);const cset=new Set(ex.data.map(d=>d.key));
-    let con=0,moi=0;const moiRows=new Set();
+    let con=0,moi=0;const moiRows=new Set(),vt=cotCua(ex.hr),nd=TEN_FB[ex.name]||tenCT[ex.name]||tieuDe(ex.rows,ex.hr);
     const cbRow=new Map(),moiBy={};
     addColSheet(s.doc,ex.rows,ex.hr,'Cán bộ tín dụng phụ trách',r=>{
       const d=byRow.get(r);if(!d)return null;
       const cb=ixc.cb.get(xaKey(d.xa));if(cb)cbOk++;else cbBad++;cbRow.set(r,cb||'Chưa khai báo xã');return cb||'Chưa khai báo xã'},30);
     addColSheet(s.doc,ex.rows,ex.hr,'So với đầu tháng',r=>{
       const d=byRow.get(r);if(!d)return null;
-      if(bset.has(d.key)){con++;return 'Chưa khắc phục'}moi++;moiRows.add(r.num);const cbn=cbRow.get(r)||'Chưa khai báo xã';moiBy[cbn]=(moiBy[cbn]||0)+1;return 'Mới phát sinh'},24);
+      if(bset.has(d.key)){con++;return 'Chưa khắc phục'}moi++;moiRows.add(r.num);const cbn=cbRow.get(r)||'Chưa khai báo xã';moiBy[cbn]=(moiBy[cbn]||0)+1;
+      const o=i=>i==null?'':String((r.cells[i]||{}).text||'').trim();dsMoi.push({cb:cbn,ma:ex.name,nd,xa:d.xa,tt:o(vt.tt),mk:d.mk,ten:d.name,ct:o(vt.ct),dn:o(vt.dn),r:r.num,sheet:s.name});return 'Mới phát sinh'},24);
     keBang(K,book,s,ex.hr.num,{moi:moiRows});
     const fixed=bl.filter(([k])=>!cset.has(k));
     const nowBy={};for(const v of cbRow.values())nowBy[v]=(nowBy[v]||0)+1;
@@ -749,7 +785,7 @@ async function xuLySaiSot(file,book,out){
       keBang(K,book,thSheet,hr.num,{moi:new Set(thRows.filter(r=>{const a=((r.cells[0]||{}).text||'').trim().toUpperCase();return r.num>hr.num&&stats[a]&&stats[a].moi>0}).map(r=>r.num))});
       book.zip.file(thSheet.path,new XMLSerializer().serializeToString(thSheet.doc))}
   }
-  if(K)K.luu();
+  if(K){try{await themLoiMoi(book,K,dsMoi,base.file)}catch(e){console.error('LOI_MOI',e)}K.luu()}
   const P=tongHop(stats,tenCT);let ptOk=false;try{ptOk=await buildPhanTich(book,P,base,file.name)}catch(e){console.error('PHAN_TICH',e)}
   const blob=await book.zip.generateAsync({type:'blob',mimeType:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',compression:'DEFLATE'});
   const title=thRows?tieuDe(thRows,{num:99}):'';
